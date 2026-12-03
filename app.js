@@ -11,6 +11,7 @@ const firebaseConfig={
   messagingSenderId:"876402331807",
   appId:"1:876402331807:web:ad10f90808001b5a6992aa"
 };
+window.__xw=1;
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
 const $=id=>document.getElementById(id);
 const vid=u=>(u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)||[])[1];
@@ -30,23 +31,34 @@ const setTheme=t=>{document.documentElement.dataset.theme=localStorage.theme=t;$
 setTheme(document.documentElement.dataset.theme);
 $("theme").onclick=()=>setTheme(document.documentElement.dataset.theme=="dark"?"light":"dark");
 const views=["login","register","lobby","room","dev","moments","profile","msgs","chat","admin","banned","sup","lib"];
-const show=s=>{vw=s;views.forEach(v=>$(v).hidden=v!==s);const m=["lobby","dev","moments","profile","msgs","admin","lib"].includes(s);$("nav").hidden=$("top").hidden=!m;$("fab").hidden=!(s=="lobby"||s=="moments");if(s=="moments")loadPosts();
+const show=s=>{if(!$("offline").hidden)return;vw=s;views.forEach(v=>$(v).hidden=v!==s);const m=["lobby","dev","moments","profile","msgs","admin","lib"].includes(s);$("nav").hidden=$("top").hidden=!m;$("fab").hidden=!(s=="lobby"||s=="moments");if(s=="moments")loadPosts();
   document.querySelectorAll("nav [data-go]").forEach(b=>b.classList.toggle("act",b.dataset.go==s));if(s!="room")fsOff();$("adminb").hidden=!(me&&me.email==ADMIN);if(s=="lib")XW.render($("libbody"),true,$("libv"));scrollTo(0,0)};
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const g=b.dataset.go;g=="soon"?toast("قريباً في التحديث القادم ✨"):g=="profile"?openProfile(me.uid):g=="msgs"?openMsgs():show(g)});
 
 /* ---- الحساب ---- */
-const M={"invalid-credential":"البريد أو كلمة المرور غير صحيحة","invalid-email":"البريد الإلكتروني غير صالح","email-already-in-use":"هذا البريد مستخدم مسبقاً","weak-password":"كلمة المرور ضعيفة (6 أحرف على الأقل)","network-request-failed":"تحقق من اتصالك بالإنترنت","too-many-requests":"محاولات كثيرة، حاول لاحقاً","missing-password":"أدخل كلمة المرور"};
-const E=e=>M[e.code?.replace("auth/","")]||"حدث خطأ، حاول مرة أخرى";
+const M={"invalid-credential":"البريد أو كلمة المرور غير صحيحة","invalid-login-credentials":"البريد أو كلمة المرور غير صحيحة","user-not-found":"لا يوجد حساب بهذا البريد","wrong-password":"كلمة المرور غير صحيحة","invalid-email":"البريد الإلكتروني غير صالح","missing-email":"أدخل البريد الإلكتروني","email-already-in-use":"هذا البريد مستخدم مسبقاً","weak-password":"كلمة المرور ضعيفة (6 أحرف على الأقل)","network-request-failed":"تحقق من اتصالك بالإنترنت","too-many-requests":"محاولات كثيرة، حاول لاحقاً","missing-password":"أدخل كلمة المرور","user-disabled":"تم تعطيل هذا الحساب","operation-not-allowed":"تسجيل الدخول بالبريد غير مفعّل في Firebase (Authentication ‹ Sign-in method ‹ Email/Password)","internal-error":"خطأ داخلي، حاول لاحقاً"};
+const E=e=>{const c=String(e&&e.code||"").replace("auth/","");console.warn("auth error:",e);return M[c]||(c?"حدث خطأ ("+c+")":"حدث خطأ، حاول مرة أخرى")};
 const busy=(b,on)=>b.disabled=on;
-$("lbtn").onclick=async()=>{$("lerr").textContent="";busy($("lbtn"),1);try{await signInWithEmailAndPassword(auth,$("lem").value.trim(),$("lpw").value)}catch(e){$("lerr").textContent=E(e)}busy($("lbtn"),0)};
-$("rbtn").onclick=async()=>{const n=$("rnm").value.trim(),p=$("rpw").value,r=$("rerr");r.textContent="";
-  if(!n)return r.textContent="اكتب اسمك";if(p!==$("rpw2").value)return r.textContent="كلمتا المرور غير متطابقتين";
-  busy($("rbtn"),1);try{const c=await createUserWithEmailAndPassword(auth,$("rem").value.trim(),p);await updateProfile(c.user,{displayName:n});
-    await set(ref(db,"users/"+c.user.uid),{name:n,at:serverTimestamp()});toast("أهلاً بك "+n)}catch(e){r.textContent=E(e)}busy($("rbtn"),0)};
-$("out").onclick=()=>signOut(auth);
+let reg=0;
+const doLogin=async()=>{const em=$("lem").value.trim(),pw=$("lpw").value,r=$("lerr");r.textContent="";
+  if(!em)return r.textContent=M["missing-email"];if(!pw)return r.textContent=M["missing-password"];
+  busy($("lbtn"),1);try{await signInWithEmailAndPassword(auth,em,pw)}catch(e){r.textContent=E(e)}busy($("lbtn"),0)};
+$("lbtn").onclick=doLogin;$("lem").onkeydown=$("lpw").onkeydown=e=>{if(e.key=="Enter")doLogin()};
+const doReg=async()=>{const n=$("rnm").value.trim(),em=$("rem").value.trim(),p=$("rpw").value,r=$("rerr");r.textContent="";
+  if(!n)return r.textContent="اكتب اسمك";if(!em)return r.textContent=M["missing-email"];
+  if(p.length<6)return r.textContent=M["weak-password"];if(p!==$("rpw2").value)return r.textContent="كلمتا المرور غير متطابقتين";
+  busy($("rbtn"),1);reg=1;let c;
+  try{c=await createUserWithEmailAndPassword(auth,em,p)}catch(e){reg=0;r.textContent=E(e);busy($("rbtn"),0);return}
+  try{await updateProfile(c.user,{displayName:n});await set(ref(db,"users/"+c.user.uid),{name:n,at:serverTimestamp()})}
+  catch(e){console.warn("profile save failed",e);toast("تم إنشاء الحساب لكن تعذّر حفظ الملف الشخصي")}
+  reg=0;busy($("rbtn"),0);me=c.user;toast("أهلاً بك "+n);watchBan(c.user)};
+$("rbtn").onclick=doReg;$("rnm").onkeydown=$("rem").onkeydown=$("rpw").onkeydown=$("rpw2").onkeydown=e=>{if(e.key=="Enter")doReg()};
+const logout=async()=>{try{await signOut(auth)}catch{}location.reload()};
+$("out").onclick=logout;
 onAuthStateChanged(auth,u=>{me=u;
   if(!sp){sp=1;setTimeout(()=>{$("splash").classList.add("hide");setTimeout(()=>$("splash").remove(),700)},1500)}
-  if(!u){if(vw!="register")show("login");return}
+  if(!u){unb?.();unb=null;BAN=null;if(vw!="register")show("login");return}
+  if(reg)return;
   watchBan(u)});
 
 /* ---- الغرف ---- */
@@ -60,11 +72,11 @@ const draw=()=>{const q=$("q").value.trim().toLowerCase(),b=$("rooms");b.innerHT
     if(r.state?.v)c.append(el("span","live","● مباشر"));c.append(el("span",0,"▶"));
     const i=el("div","info");i.append(el("b",0,r.name),el("small",0,`${r.ownerName||"مالك"} · ${Object.keys(r.members||{}).length} مشاهد`));
     d.append(c,i);d.onclick=()=>enter(k,r);b.append(d)})};
-function loadRooms(){if(rl)return;rl=1;onValue(ref(db,"rooms"),s=>{all=[];s.forEach(c=>all.push([c.key,c.val()]));draw()})}
+function loadRooms(){if(rl)return;rl=1;onValue(ref(db,"rooms"),s=>{all=[];s.forEach(c=>all.push([c.key,c.val()]));draw()},e=>toast("تعذر تحميل الغرف: "+e.code))}
 $("q").oninput=draw;
 $("fab").onclick=()=>(vw=="moments"?$("pdlg"):$("dlg")).showModal();$("dcancel").onclick=()=>$("dlg").close();
 $("mk").onclick=async()=>{const n=$("rname").value.trim();if(!n)return;const r=push(ref(db,"rooms"));
-  await set(r,{name:n,owner:me.uid,ownerName:me.displayName||"مالك"});$("rname").value="";$("dlg").close();enter(r.key,{name:n,owner:me.uid})};
+  try{await set(r,{name:n,owner:me.uid,ownerName:me.displayName||"مالك"})}catch(e){return toast("تعذر إنشاء الغرفة: "+e.code)}$("rname").value="";$("dlg").close();enter(r.key,{name:n,owner:me.uid})};
 
 /* ---- مشغل يوتيوب ---- */
 const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.append(s);
@@ -174,7 +186,7 @@ const upl=async(f,w,h)=>{const b=await shrink(f,w,h);return new Promise((ok,no)=
 const uerr=e=>toast("فشل حفظ الصورة: "+e.message);
 
 /* ---- المستخدمون والملف الشخصي ---- */
-let U={},ul;function loadU(){if(ul)return;ul=1;onValue(ref(db,"users"),s=>U=s.val()||{})}
+let U={},ul;function loadU(){if(ul)return;ul=1;onValue(ref(db,"users"),s=>U=s.val()||{},e=>console.warn("users read failed",e.code))}
 const av=(u,n,c="avs",ph)=>{const d=el("div",c),p=ph||U[u]?.photo;if(p){const i=new Image();i.src=p;d.append(i)}else d.textContent=(n||"?")[0];return d};
 const ago=t=>{const s=(now()-(t||now()))/1000;return s<60?"الآن":s<3600?Math.floor(s/60)+" د":s<86400?Math.floor(s/3600)+" س":Math.floor(s/86400)+" يوم"};
 async function openProfile(u){show("profile");const b=$("pbody");b.innerHTML="";
@@ -301,11 +313,13 @@ $("rcx").onclick=()=>recStop(false);$("rok").onclick=()=>recStop(true);
 /* ---- الإدارة والحظر والدعم ---- */
 const ADMIN="hrh30956@gmail.com";let BAN,unb,bt,banU,adt="stats",supU,supBack,sunsub;
 const leftT=ms=>{const m=Math.max(1,Math.ceil(ms/6e4));if(m<60)return m+" دقيقة";const h=Math.floor(m/60);if(h<48)return h+" ساعة";const d=Math.floor(h/24);return d<730?d+" يوم":Math.floor(d/365)+" سنة"};
-function watchBan(u){unb?.();unb=onValue(ref(db,"bans/"+u.uid),s=>{BAN=s.val();applyBan()})}
+function watchBan(u){unb?.();BAN=null;let got=0;const go=()=>{if(!got){got=1;applyBan()}};
+  unb=onValue(ref(db,"bans/"+u.uid),s=>{got=1;BAN=s.val();applyBan()},e=>{console.warn("bans read failed:",e.code);go()});
+  setTimeout(go,6000)}
 function applyBan(){clearTimeout(bt);const act=BAN&&(BAN.until==0||BAN.until>now());
   if(act){show("banned");$("bdet").textContent=(BAN.reason?"السبب: "+BAN.reason+" — ":"")+(BAN.until?"ينتهي بعد "+leftT(BAN.until-now()):"حظر دائم");if(BAN.until)bt=setTimeout(applyBan,Math.min(BAN.until-now()+500,2e9))}
   else if(!vw||["login","register","banned"].includes(vw)){show("lobby");loadRooms();loadU()}}
-$("bout").onclick=()=>signOut(auth);$("bsup").onclick=()=>openSup(me.uid,()=>show("banned"));
+$("bout").onclick=logout;$("bsup").onclick=()=>openSup(me.uid,()=>show("banned"));
 $("dsup").onclick=()=>openSup(me.uid,()=>show("dev"));
 function openSup(uid,back){supU=uid;supBack=back;show("sup");$("sname").textContent=uid===me.uid?"الدعم الفني":(U[uid]?.name||"مستخدم");sunsub?.();
   sunsub=onValue(query(ref(db,"support/"+uid),limitToLast(80)),s=>{const l=$("smlist");l.innerHTML="";
