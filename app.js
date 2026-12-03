@@ -161,12 +161,14 @@ ST.forEach(([e,n,f])=>{const b=el("button"),i=new Image();i.src=CDN+e+"/emoji.sv
 $("stk").onclick=()=>{tgt=null;$("stkt").textContent="ملصقات متحركة";$("stkd").showModal()};
 function onFx(x){const m=x.val();if(m.at&&now()-m.at>5000)return;fx(m);if(m.u===me.uid)setTimeout(()=>remove(x.ref),5000)}
 function fx(m){
-  const seat=u=>document.querySelector(`.seat[data-uid="${u}"]`),P=r=>[r.left+r.width/2-36,r.top+r.height/2-36];
+  const seat=u=>document.querySelector(`.seat[data-uid="${u}"]`);
   const w=el("div","fxw"),i=new Image();i.src=CDN+m.e+"/512.webp";if(m.f)i.style.transform="scaleX(-1)";w.append(i,el("small",0,m.n));$("fx").append(w);
-  const s=seat(m.u),t=m.t&&seat(m.t);let a;
-  if(s&&s.offsetParent)a=P(s.getBoundingClientRect());else{const r=document.querySelector(".screen").getBoundingClientRect();a=[r.left+r.width*(.15+Math.random()*.7)-36,r.bottom-100]}
-  const b=t&&t.offsetParent?P(t.getBoundingClientRect()):[a[0],a[1]-90],T=(p,k)=>`translate(${p[0]}px,${p[1]}px) scale(${k})`;
-  w.animate([{transform:T(a,.3),opacity:0},{transform:T(a,1),opacity:1,offset:.2},{transform:T(b,1.2),opacity:1,offset:.75},{transform:T([b[0],b[1]-30],1),opacity:0}],{duration:3200,easing:"ease-out"}).onfinish=()=>w.remove()}
+  /* الملصق يبقى ثابتاً فوق صورة صاحبه على المايك (يتبع مكان المايك إذا تحرك) */
+  let fb=null;const where=()=>{const e=seat(m.u);
+    if(e&&e.offsetParent){const r=e.getBoundingClientRect();return[r.left+r.width/2-36,r.top+r.height/2-36]}
+    if(!fb){const r=document.querySelector(".screen").getBoundingClientRect();fb=[r.left+r.width/2-36,r.bottom-100]}return fb};
+  let alive=true;const place=()=>{if(!alive)return;const p=where();w.style.transform=`translate(${p[0]}px,${p[1]}px)`;requestAnimationFrame(place)};place();
+  w.firstChild.animate([{transform:(m.f?"scaleX(-1) ":"")+"scale(.3)",opacity:0},{transform:(m.f?"scaleX(-1) ":"")+"scale(1.1)",opacity:1,offset:.12},{transform:(m.f?"scaleX(-1) ":"")+"scale(1)",opacity:1,offset:.85},{transform:(m.f?"scaleX(-1) ":"")+"scale(1)",opacity:0}],{duration:3200,easing:"ease-out"}).onfinish=()=>{alive=false;w.remove()}}
 
 /* ---- ملء الشاشة ---- */
 const sc=()=>document.querySelector(".screen");let land=true;
