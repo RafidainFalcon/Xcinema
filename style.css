@@ -286,3 +286,13 @@ dialog.lv{text-align:center}.lv .dg{justify-items:center}.lvi{width:64px;height:
 @keyframes wave{from{transform:scale(1);opacity:.45}to{transform:scale(2.1);opacity:0}}
 .flx{position:relative;top:auto;left:auto;width:30px;height:30px;background:#1a1233ee;border:1px solid #ffffff2a;color:#fff;z-index:2;flex:none;backdrop-filter:blur(8px)}.flx:hover{background:#e11d48}
 .flx svg{width:15px;height:15px}
+
+/* ===== v6.1: إصلاح ظهور الدردشة وطول الصفحة ===== */
+#room:not([hidden]):not(.bgr){position:fixed;inset:0;height:auto;width:100%;z-index:20}
+#roomv{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.rl{flex:none}
+.rr{flex:1 0 auto;min-height:calc(100dvh - 190px);display:flex;flex-direction:column}
+.rr .list{min-height:240px}
+.rbar{position:sticky;bottom:0;z-index:4;background:#0b0716;margin-inline:-10px;padding-inline:10px}
+@media(max-width:899px){#ostats{display:none}.ctrl.card{padding:10px}}
+@media(min-width:900px){#roomv{overflow:hidden}.rr{min-height:0;flex:none}.rbar{background:transparent}}
