@@ -88,30 +88,25 @@
 </div></section>
 
 <section id="room" hidden>
-  <header><span class="logo" id="rt"></span><div class="row"><span id="cnt"></span><button class="ib" id="rshare" data-i="link" aria-label="مشاركة الغرفة"></button><button class="ib" id="rfav" data-i="star" aria-label="مفضلة"></button><button class="ib" id="rrep" data-i="flag" aria-label="إبلاغ عن الغرفة"></button><button id="del" class="danger" hidden>حذف الغرفة</button><button id="back"><span data-i="back"></span>الغرف</button></div></header>
-  <div class="wrap" id="roomv">
-    <div>
-      <div class="screen"><div id="yt"></div><div class="shield"></div><div class="tap" id="tap" hidden>اضغط هنا لبدء المشاهدة</div><button class="fsb" id="fsb" data-i="expand" aria-label="ملء الشاشة"></button><button class="fsx" id="fsx" hidden data-i="x" aria-label="خروج"></button><button class="fsr" id="fsr" hidden data-i="rotate" aria-label="تدوير"></button><div class="empty" id="emp"><div class="emi"><span data-i="film"></span>لا يوجد فيديو — بانتظار مالك الغرفة</div></div></div>
-      <div class="ctrl card" id="owner" hidden><div id="ostats"></div>
-        <div class="row"><input id="vurl" placeholder="رابط يوتيوب" dir="ltr" style="flex:1;min-width:160px"><button class="pri" id="vgo">تشغيل</button></div>
-        <div class="row"><button id="pp"><span data-i="play"></span><span data-i="pause"></span>تشغيل/إيقاف</button><button id="b10"><span data-i="rew"></span>10ث</button><button id="f10">10ث<span data-i="fwd"></span></button><span data-i="vol"></span><input type="range" id="vol" min="0" max="100" value="80" style="flex:1;min-width:100px"></div>
-        <input type="range" id="seek" min="0" max="100" value="0" step="1">
-      </div>
-      <div class="stage"><button id="seatbtn" class="pri">اصعد للمنصة</button><button id="stk"><span data-i="smile"></span>ملصقات</button><div class="row" id="stage"></div></div>
-    </div>
-    <div class="card side">
-      <div class="tabs"><button id="t1" class="act">الدردشة</button><button id="t2">الطلبات <span id="rc"></span></button><button id="t3">الأعضاء</button></div>
-      <div id="chatp" style="display:flex;flex-direction:column;flex:1;min-height:0">
-        <div class="list" id="rchat"></div>
-        <div class="row" style="margin-top:8px"><input id="cm" placeholder="اكتب تعليقاً…" style="flex:1"><button class="pri" id="cs">إرسال</button></div>
-      </div>
-      <div id="memp" hidden style="flex:1;min-height:0;display:none;flex-direction:column"><div class="list" id="meml"></div></div>
-      <div id="reqp" hidden style="flex:1;min-height:0;display:none;flex-direction:column">
-        <div class="list" id="reqs"></div>
-        <div style="display:grid;gap:6px;margin-top:8px"><input id="rtn" placeholder="اسم الفيديو"><input id="rtu" placeholder="رابط يوتيوب" dir="ltr"><button class="pri" id="rts">طلب فيديو</button></div>
-      </div>
-    </div>
-  </div>
+<header class="rh"><button class="ib" id="back" data-i="chev" aria-label="تصغير"></button><div class="rav" id="rav"></div><div class="rin"><b id="rt"></b><small><span id="cnt"></span></small></div>
+ <div class="row"><button class="ib" id="rshare" data-i="link" aria-label="مشاركة الغرفة"></button><button class="ib" id="rfav" data-i="star" aria-label="مفضلة"></button><button class="ib" id="rrep" data-i="flag" aria-label="إبلاغ"></button><button class="ib" id="rmore" hidden data-i="more" aria-label="خيارات المالك"></button><button class="ib dng" id="rx" data-i="x" aria-label="مغادرة"></button></div></header>
+<div id="roomv">
+ <div class="rl">
+  <div class="screen"><div id="yt"></div><div class="shield"></div><div class="tap" id="tap" hidden>اضغط هنا لبدء المشاهدة</div><button class="fsb" id="fsb" data-i="expand" aria-label="ملء الشاشة"></button><button class="fsx" id="fsx" hidden data-i="x" aria-label="خروج"></button><button class="fsr" id="fsr" hidden data-i="rotate" aria-label="تدوير"></button><div class="empty" id="emp"><div class="emi"><span data-i="film"></span><span>لا يوجد فيديو بعد</span><button class="grn" id="sugg">اقتراح فيديو</button></div></div></div>
+  <div class="ctrl card" id="owner" hidden><div id="ostats"></div>
+   <div class="row"><input id="vurl" placeholder="رابط يوتيوب" dir="ltr" style="flex:1;min-width:160px"><button class="pri" id="vgo">تشغيل</button></div>
+   <div class="row"><button id="pp"><span data-i="play"></span><span data-i="pause"></span>تشغيل/إيقاف</button><button id="b10"><span data-i="rew"></span>10ث</button><button id="f10">10ث<span data-i="fwd"></span></button><span data-i="vol"></span><input type="range" id="vol" min="0" max="100" value="80" style="flex:1;min-width:100px"></div>
+   <input type="range" id="seek" min="0" max="100" value="0" step="1"></div>
+  <div class="seats" id="stage"></div>
+ </div>
+ <div class="rr">
+  <div class="tabs"><button id="t1" class="act">الدردشة</button><button id="t2">الطلبات <span id="rc"></span></button><button id="t3">الأعضاء</button></div>
+  <div id="chatp" style="display:flex;flex-direction:column;flex:1;min-height:0"><div class="list" id="rchat"></div></div>
+  <div id="memp" style="flex:1;min-height:0;display:none;flex-direction:column"><div class="list" id="meml"></div></div>
+  <div id="reqp" style="flex:1;min-height:0;display:none;flex-direction:column"><div class="list" id="reqs"></div><div style="display:grid;gap:6px;margin-top:8px"><input id="rtn" placeholder="اسم الفيديو"><input id="rtu" placeholder="رابط يوتيوب" dir="ltr"><button class="pri" id="rts">طلب فيديو</button></div></div>
+  <div class="rbar"><button class="ib" id="stk" data-i="smile" aria-label="ملصقات"></button><button id="seatbtn" class="pri"></button><input id="cm" placeholder="اكتب رسالة…"><button class="ib pri" id="cs" data-i="send" aria-label="إرسال"></button></div>
+ </div>
+</div><input type="file" id="rimgf" accept="image/*" hidden>
 </section>
 
 
@@ -125,7 +120,9 @@
   <button data-go="profile"><span data-i="user"></span>حسابي</button>
 </nav>
 
+<div id="fl" hidden><i class="wv"></i><i class="wv w2"></i><i class="wv w3"></i><div class="fli" id="fli"></div><button class="ib flx" id="flx" data-i="x" aria-label="مغادرة الغرفة"></button></div>
 <div id="fx"></div>
+<dialog id="lvdlg" class="lv"><div class="dg"><div class="lvi" data-i="logout"></div><h3>مغادرة الغرفة؟</h3><p class="mut">سيتوقف الصوت والفيديو وستخرج من الغرفة نهائياً.</p><div class="row"><button class="danger" id="lvok" style="flex:1">تأكيد المغادرة</button><button id="lvno" style="flex:1">البقاء</button></div></div></dialog>
 <dialog id="rpdlg"><div class="dg"><h3>الإبلاغ عن الغرفة</h3><p class="mut" id="rpname"></p>
   <div class="chips" id="rptypes"></div>
   <textarea id="rptxt" rows="3" maxlength="500" placeholder="تفاصيل إضافية (اختياري)"></textarea>
@@ -153,7 +150,7 @@
 <dialog id="pwdlg"><div class="dg"><h3>غرفة خاصة</h3><p class="mut" id="pwn"></p><input id="pwi" type="password" placeholder="كلمة سر الغرفة" autocomplete="off"><div class="err" id="pwe"></div><div class="row"><button class="pri" id="pwgo" style="flex:1">دخول</button><button onclick="this.closest('dialog').close()">إلغاء</button></div></div></dialog>
 <dialog id="dlg"><div class="dg">
   <h3>إنشاء غرفة جديدة</h3><p class="mut">اختر اسماً مميزاً لغرفة المشاهدة</p>
-  <input id="rname" placeholder="اسم الغرفة" maxlength="40"><input id="rpwn" type="password" placeholder="كلمة سر (اختياري) لغرفة خاصة" autocomplete="new-password">
+  <input id="rname" placeholder="اسم الغرفة" maxlength="40"><label class="mut">صورة الغرفة (اختياري)</label><input id="rimgn" type="file" accept="image/*"><input id="rpwn" type="password" placeholder="كلمة سر (اختياري) لغرفة خاصة" autocomplete="new-password">
   <div class="row"><button class="pri" id="mk" style="flex:1">إنشاء</button><button id="dcancel">إلغاء</button></div>
 </div></dialog>
 
