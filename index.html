@@ -37,18 +37,23 @@
   <p class="mut">لديك حساب؟ <button class="lnk" data-go="login">سجّل دخولك</button></p>
 </div></section>
 
+<aside id="side" hidden><div class="brand"><svg class="lg"><use href="#logo"/></svg>XWatch</div>
+<button data-go="lobby"><span data-i="home"></span>الرئيسية</button><button data-go="moments"><span data-i="image"></span>المنشورات</button><button data-go="msgs"><span data-i="chat"></span>الرسائل</button><button data-go="notifs"><span data-i="bell"></span>الإشعارات<i class="nbadge" id="nb3" hidden></i></button><hr><button data-go="lib"><span data-i="film"></span>المكتبة</button><button data-go="favs"><span data-i="star"></span>المفضلة</button><button data-go="hist"><span data-i="eye"></span>سجل المشاهدة</button><hr><button data-go="profile"><span data-i="user"></span>حسابي</button><button data-go="settings"><span data-i="gear"></span>الإعدادات</button></aside>
 <header id="top" hidden>
-  <div class="brand"><svg class="lg"><use href="#logo"/></svg>XWatch</div>
-  <div class="row"><button class="ib" id="adminb" hidden data-i="shield" aria-label="الإدارة"></button><button class="ib" id="theme" aria-label="الوضع"></button><button class="ib" data-go="dev" data-i="info" aria-label="المطور"></button><button class="ib" id="out" data-i="logout" aria-label="خروج"></button></div>
+  <div class="brand m"><svg class="lg"><use href="#logo"/></svg>XWatch</div>
+  <div class="search tb"><span data-i="search"></span><input id="gq" placeholder="ابحث عن غرفة أو شخص…"></div>
+  <div class="row"><button class="ib" id="adminb" hidden data-i="shield" aria-label="الإدارة"></button><button class="ib" id="bell" data-i="bell" aria-label="الإشعارات"><i class="nbadge" id="nb" hidden></i></button>
+  <div class="acc"><button class="ib av0" id="accb" aria-label="الحساب"></button><div class="menu" id="accm" hidden>
+   <button data-go="profile"><span data-i="user"></span>حسابي</button><button data-go="settings"><span data-i="gear"></span>الإعدادات</button><button id="theme"></button><button data-go="dev"><span data-i="info"></span>المطوّر</button><button id="out" class="danger"><span data-i="logout"></span>خروج</button></div></div></div>
 </header>
 
 <section id="lobby" hidden><div class="wrap">
   <h2>الغرف المباشرة</h2><p class="mut" style="margin:4px 0 14px">انضم إلى غرفة أو أنشئ غرفتك الخاصة</p>
   <div class="search"><span data-i="search"></span><input id="q" placeholder="ابحث عن غرفة…"></div>
-  <div class="grid" id="rooms"></div>
+  <div class="chips" id="qf" style="margin:12px 0"></div><div id="qu"></div><div class="grid" id="rooms"></div>
 </div></section>
 
-<section id="moments" hidden><div class="wrap"><h2>اللحظات</h2><p class="mut" style="margin:4px 0 14px">شارك لحظاتك مع المجتمع</p><div class="feed" id="feed"></div></div></section>
+<section id="moments" hidden><div class="wrap"><h2>المنشورات</h2><p class="mut" style="margin:4px 0 14px">شارك لحظاتك مع المجتمع</p><div class="feed" id="feed"></div></div></section>
 <section id="profile" hidden><div class="pbw" id="pbody"></div><div style="height:100px"></div></section>
 <section id="msgs" hidden><div class="wrap"><h2>الرسائل</h2><p class="mut" style="margin:4px 0 14px">محادثاتك مع من تتابعهم ومن يتابعونك</p><div id="clist"></div></div></section>
 <section id="chat" hidden>
@@ -57,6 +62,10 @@
  <div class="comp" id="comp"><button class="ib" id="att" data-i="clip"></button><input id="mt" placeholder="اكتب رسالة…"><button class="ib pri" id="sb"></button></div>
  <div class="comp" id="rec" hidden><i class="dot rd"></i><b id="rtm">0:00</b><span style="flex:1"></span><button id="rcx" class="danger">إلغاء</button><button id="rok" class="pri">إرسال</button></div>
 </section>
+<section id="notifs" hidden><div class="wrap"><div class="row" style="justify-content:space-between;align-items:center"><h2>الإشعارات</h2><button id="nclr" hidden>مسح الكل</button></div><p class="mut" style="margin:4px 0 14px">تنبيهات التطبيق والتفاعلات على منشوراتك</p><div id="nlist"></div></div></section>
+<section id="favs" hidden><div class="wrap"><h2>المفضلة</h2><p class="mut" style="margin:4px 0 14px">الغرف والمنشورات التي حفظتها</p><div class="tabs"><button id="ft1" class="act">الغرف</button><button id="ft2">المنشورات</button></div><div id="fbody"></div></div></section>
+<section id="hist" hidden><div class="wrap"><div class="row" style="justify-content:space-between;align-items:center"><h2>سجل المشاهدة</h2><button id="hclr" hidden>مسح السجل</button></div><p class="mut" style="margin:4px 0 14px">آخر ما شاهدته في الغرف</p><div id="hbody"></div></div></section>
+<section id="blocked" hidden><div class="wrap"><h2>المحظورون</h2><p class="mut" style="margin:4px 0 14px">لن ترى منشوراتهم ورسائلهم ولن يستطيعوا مراسلتك</p><div id="bbody"></div></div></section>
 <section id="admin" hidden><div class="wrap"><h2>لوحة الإدارة</h2><div class="tabs2" id="atabs"></div><div id="abody"></div></div></section>
 <section id="banned" hidden class="auth"><div class="card"><div class="big off" data-i="shield"></div><h2>حسابك محظور</h2><p id="bdet" class="mut"></p><p>يرجى التواصل مع الإدارة لرفع الحظر واستيفاء العقوبة.</p><button class="pri" id="bsup">تواصل مع الإدارة</button><button id="bout">تسجيل الخروج</button></div></section>
 <section id="sup" hidden><header><div class="row"><button class="ib" id="sback" data-i="back"></button><b id="sname"></b></div></header><div id="smlist"></div><div class="comp"><input id="st" placeholder="اكتب رسالتك…"><button class="ib pri" id="ssend" data-i="send"></button></div></section>
@@ -68,29 +77,35 @@
   <button class="pri" id="inst" hidden>تثبيت التطبيق على جهازك</button><button id="dsup"><span data-i="chat"></span>الدعم الفني</button><p class="mut">الإصدار 1.2<br>الملصقات المتحركة: Google Noto Emoji (CC BY 4.0)</p>
 </div></div></section>
 
+<section id="settings" hidden><div class="wrap set"><h2>الإعدادات</h2>
+ <div class="card"><h3>الحساب</h3><div class="srow"><div><b id="sn2"></b><div class="mut" id="sml" dir="ltr"></div></div><button id="sedit">تعديل الملف</button></div><div class="srow"><span>تسجيل الخروج من هذا الجهاز</span><button id="sout" class="danger">خروج</button></div></div>
+ <div class="card"><h3>الخصوصية</h3><div class="srow"><span>إظهار حالة «متصل الآن»</span><input type="checkbox" class="sw" id="sonl"></div><div class="srow"><span>المستخدمون المحظورون</span><button data-go="blocked">عرض</button></div></div>
+ <div class="card"><h3>المظهر</h3><div class="srow"><span>الوضع</span><div class="seg" id="smode"><button data-v="auto">تلقائي</button><button data-v="light">فاتح</button><button data-v="dark">داكن</button></div></div><div class="srow"><span>حجم الخط</span><div class="seg" id="ssz"><button data-v="s">صغير</button><button data-v="m">عادي</button><button data-v="l">كبير</button></div></div></div>
+</div></section>
 <section id="offline" hidden class="auth"><div class="card">
   <div class="big off" data-i="wifioff"></div><h2>لا يوجد اتصال بالإنترنت</h2><p class="mut">تحقق من اتصالك ثم أعد المحاولة. يمكنك مشاهدة الفيديوهات المحفوظة أدناه.</p><div id="offlist" style="text-align:start"></div><video id="offv" controls playsinline hidden></video>
   <button class="pri" onclick="location.reload()">إعادة المحاولة</button>
 </div></section>
 
 <section id="room" hidden>
-  <header><span class="logo" id="rt"></span><div class="row"><span id="cnt"></span><button id="del" class="danger" hidden>حذف الغرفة</button><button id="back">← الغرف</button></div></header>
+  <header><span class="logo" id="rt"></span><div class="row"><span id="cnt"></span><button class="ib" id="rshare" data-i="link" aria-label="مشاركة الغرفة"></button><button class="ib" id="rfav" data-i="star" aria-label="مفضلة"></button><button class="ib" id="rrep" data-i="flag" aria-label="إبلاغ عن الغرفة"></button><button id="del" class="danger" hidden>حذف الغرفة</button><button id="back"><span data-i="back"></span>الغرف</button></div></header>
   <div class="wrap" id="roomv">
     <div>
-      <div class="screen"><div id="yt"></div><div class="shield"></div><div class="tap" id="tap" hidden>اضغط هنا لبدء المشاهدة</div><button class="fsb" id="fsb" data-i="expand" aria-label="ملء الشاشة"></button><button class="fsx" id="fsx" hidden data-i="x" aria-label="خروج"></button><button class="fsr" id="fsr" hidden data-i="rotate" aria-label="تدوير"></button><div class="empty" id="emp">لا يوجد فيديو — بانتظار مالك الغرفة 🎞️</div></div>
-      <div class="ctrl card" id="owner" hidden>
+      <div class="screen"><div id="yt"></div><div class="shield"></div><div class="tap" id="tap" hidden>اضغط هنا لبدء المشاهدة</div><button class="fsb" id="fsb" data-i="expand" aria-label="ملء الشاشة"></button><button class="fsx" id="fsx" hidden data-i="x" aria-label="خروج"></button><button class="fsr" id="fsr" hidden data-i="rotate" aria-label="تدوير"></button><div class="empty" id="emp"><div class="emi"><span data-i="film"></span>لا يوجد فيديو — بانتظار مالك الغرفة</div></div></div>
+      <div class="ctrl card" id="owner" hidden><div id="ostats"></div>
         <div class="row"><input id="vurl" placeholder="رابط يوتيوب" dir="ltr" style="flex:1;min-width:160px"><button class="pri" id="vgo">تشغيل</button></div>
-        <div class="row"><button id="pp">⏯ تشغيل/إيقاف</button><button id="b10">⏪ 10ث</button><button id="f10">10ث ⏩</button><span>🔊</span><input type="range" id="vol" min="0" max="100" value="80" style="flex:1;min-width:100px"></div>
+        <div class="row"><button id="pp"><span data-i="play"></span><span data-i="pause"></span>تشغيل/إيقاف</button><button id="b10"><span data-i="rew"></span>10ث</button><button id="f10">10ث<span data-i="fwd"></span></button><span data-i="vol"></span><input type="range" id="vol" min="0" max="100" value="80" style="flex:1;min-width:100px"></div>
         <input type="range" id="seek" min="0" max="100" value="0" step="1">
       </div>
       <div class="stage"><button id="seatbtn" class="pri">اصعد للمنصة</button><button id="stk"><span data-i="smile"></span>ملصقات</button><div class="row" id="stage"></div></div>
     </div>
     <div class="card side">
-      <div class="tabs"><button id="t1" class="act">الدردشة</button><button id="t2">الطلبات <span id="rc"></span></button></div>
+      <div class="tabs"><button id="t1" class="act">الدردشة</button><button id="t2">الطلبات <span id="rc"></span></button><button id="t3">الأعضاء</button></div>
       <div id="chatp" style="display:flex;flex-direction:column;flex:1;min-height:0">
-        <div class="list" id="chat"></div>
+        <div class="list" id="rchat"></div>
         <div class="row" style="margin-top:8px"><input id="cm" placeholder="اكتب تعليقاً…" style="flex:1"><button class="pri" id="cs">إرسال</button></div>
       </div>
+      <div id="memp" hidden style="flex:1;min-height:0;display:none;flex-direction:column"><div class="list" id="meml"></div></div>
       <div id="reqp" hidden style="flex:1;min-height:0;display:none;flex-direction:column">
         <div class="list" id="reqs"></div>
         <div style="display:grid;gap:6px;margin-top:8px"><input id="rtn" placeholder="اسم الفيديو"><input id="rtu" placeholder="رابط يوتيوب" dir="ltr"><button class="pri" id="rts">طلب فيديو</button></div>
@@ -104,13 +119,19 @@
 <button class="pri fab" id="fab" hidden aria-label="إنشاء غرفة" data-i="plus"></button>
 <nav id="nav" hidden>
   <button data-go="lobby"><span data-i="home"></span>الرئيسية</button>
-  <button data-go="moments"><span data-i="image"></span>لحظات</button>
+  <button data-go="moments"><span data-i="image"></span>المنشورات</button>
   <button data-go="msgs"><span data-i="chat"></span>الرسائل</button>
-  <button data-go="lib"><span data-i="film"></span>المكتبة</button>
+  <button data-go="notifs"><span data-i="bell"></span>الإشعارات<i class="nbadge" id="nb2" hidden></i></button>
   <button data-go="profile"><span data-i="user"></span>حسابي</button>
 </nav>
 
 <div id="fx"></div>
+<dialog id="rpdlg"><div class="dg"><h3>الإبلاغ عن الغرفة</h3><p class="mut" id="rpname"></p>
+  <div class="chips" id="rptypes"></div>
+  <textarea id="rptxt" rows="3" maxlength="500" placeholder="تفاصيل إضافية (اختياري)"></textarea>
+  <label class="mut">صورة توضيحية (اختياري)</label><input id="rpimg" type="file" accept="image/*">
+  <div class="err" id="rperr"></div>
+  <div class="row"><button class="danger" id="rpgo" style="flex:1">إرسال البلاغ</button><button onclick="this.closest('dialog').close()">إلغاء</button></div></div></dialog>
 <dialog id="stkd"><div class="dg"><h3 id="stkt">ملصقات متحركة</h3><div class="sg" id="sg"></div><button onclick="this.closest('dialog').close()">إغلاق</button></div></dialog>
 <dialog id="edlg"><div class="dg"><h3>تعديل الملف الشخصي</h3>
   <input id="ename" placeholder="الاسم" maxlength="30"><input id="ebio" placeholder="النبذة (اختياري)" maxlength="150">
@@ -129,9 +150,10 @@
 <dialog id="bdlg"><div class="dg"><h3 id="btitle"></h3>
   <div class="row"><input id="bnum" type="number" min="1" value="1" style="width:90px"><select id="bunit"><option value="m">دقائق</option><option value="h">ساعات</option><option value="d" selected>أيام</option><option value="y">سنوات</option><option value="p">دائم</option></select></div>
   <input id="brs" placeholder="سبب الحظر"><div class="row"><button class="danger" id="bgo" style="flex:1">تأكيد الحظر</button><button onclick="this.closest('dialog').close()">إلغاء</button></div></div></dialog>
+<dialog id="pwdlg"><div class="dg"><h3>غرفة خاصة</h3><p class="mut" id="pwn"></p><input id="pwi" type="password" placeholder="كلمة سر الغرفة" autocomplete="off"><div class="err" id="pwe"></div><div class="row"><button class="pri" id="pwgo" style="flex:1">دخول</button><button onclick="this.closest('dialog').close()">إلغاء</button></div></div></dialog>
 <dialog id="dlg"><div class="dg">
   <h3>إنشاء غرفة جديدة</h3><p class="mut">اختر اسماً مميزاً لغرفة المشاهدة</p>
-  <input id="rname" placeholder="اسم الغرفة" maxlength="40">
+  <input id="rname" placeholder="اسم الغرفة" maxlength="40"><input id="rpwn" type="password" placeholder="كلمة سر (اختياري) لغرفة خاصة" autocomplete="new-password">
   <div class="row"><button class="pri" id="mk" style="flex:1">إنشاء</button><button id="dcancel">إلغاء</button></div>
 </div></dialog>
 

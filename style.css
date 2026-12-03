@@ -128,3 +128,75 @@ select{background:var(--field);border:1px solid var(--line);border-radius:12px;p
 
 video{width:100%;border-radius:14px;background:#000;margin-bottom:12px;max-height:60vh}
 nav button{padding:6px 8px}
+
+/* أيقونات بدل الإيموجي */
+.ic{display:inline-flex;vertical-align:middle}.ic svg{width:1.1em;height:1.1em}
+#pp,#b10,#f10,#back,.ctrl .row button,.req button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#pp svg,#b10 svg,#f10 svg,#back svg,.ctrl [data-i] svg{width:20px;height:20px}
+#rt,#cnt{display:inline-flex;align-items:center;gap:6px}
+.cover .pl svg{width:46px;height:46px;fill:#fff;color:#fff;opacity:.92}
+.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-inline-end:6px;animation:lv 1.4s infinite}
+@keyframes lv{50%{opacity:.25}}
+.emi{display:grid;gap:10px;justify-items:center;text-align:center}.emi svg{width:46px;height:46px;color:var(--pri)}
+.tick svg{width:15px;height:15px}.tick.seen{color:#38bdf8;opacity:1}
+.bub small button svg{width:16px;height:16px}
+
+/* الإشعارات والبلاغات */
+textarea{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;outline:0;font:inherit;color:inherit;resize:vertical;transition:.2s}textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px #8b5cf633}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--field);border:1px solid var(--line);padding:8px 14px;font-size:13px;border-radius:99px}.chip.act{background:var(--pri);color:#fff;border-color:var(--pri)}
+#bell{position:relative}.nbadge{position:absolute;top:-2px;inset-inline-end:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#ef4444;color:#fff;font:700 11px/18px system-ui;font-style:normal;text-align:center}
+.nit{cursor:pointer}.nit .ct{display:grid;gap:2px;min-width:0}.nit .nt{font-size:14px;word-break:break-word}
+.nlogo{width:42px;height:42px;flex:none}.nlogo svg{width:42px;height:42px}
+.rep{margin-bottom:12px;display:grid;gap:10px}.rhd{display:flex;align-items:center;gap:10px}.rhd small{display:block;color:var(--mut)}
+.tag{margin-inline-start:auto;background:var(--field);border:1px solid var(--line);padding:3px 12px;border-radius:99px;font-size:12px}
+.rtg{font-weight:700}.rwhy{color:var(--pri2);font-size:13px}.rtx{background:var(--field);border-radius:12px;padding:10px 12px;font-size:14px;word-break:break-word;margin:0}
+.rimg{width:100%;max-height:260px;object-fit:cover;border-radius:14px;cursor:zoom-in;border:1px solid var(--line)}
+
+/* المرحلة 2 */
+.vb2{display:inline-flex;vertical-align:middle;color:#3b82f6;margin-inline-start:4px}.vb2 svg{width:16px;height:16px}.vb2 svg path:first-child{fill:currentColor}.vb2 svg path+path{stroke:#fff}
+.nm{display:inline-flex;align-items:center}
+.rtag{font-size:10px;padding:1px 8px;border-radius:99px;margin-inline-end:6px;font-weight:700;vertical-align:middle;color:#fff}.rtag.own{background:linear-gradient(135deg,#f59e0b,#ef4444)}.rtag.mod{background:#10b981}
+.favb{position:absolute;top:8px;inset-inline-end:8px;background:#0006;color:#fff;width:36px;height:36px}.favb.on,#rfav.on{color:#facc15}.favb.on svg,#rfav.on svg,.bkb.on svg{fill:currentColor}.bkb.on{color:var(--pri)}
+.qlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fthumb{width:56px;height:56px;object-fit:cover;border-radius:10px}.hthumb{width:110px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none}
+.fic2{width:42px;height:42px;border-radius:12px;background:var(--field);color:var(--pri);align-items:center;justify-content:center;flex:none}.fic2 svg{width:22px;height:22px}
+#memp .crow button.ib{margin-inline-start:auto}
+
+/* ===== v3: إعادة التصميم — الرموز الموحّدة ===== */
+:root{--r1:10px;--r2:14px;--r3:20px;--s2:12px;--s3:20px;--ok:#22c55e;--side:248px;--t-sm:.8125rem;--t-lg:1.25rem;--t-xl:1.75rem}
+body{line-height:1.55}h2{font-size:var(--t-xl);letter-spacing:-.01em}h3{font-size:var(--t-lg)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+body>section{animation:pg .28s cubic-bezier(.2,.8,.2,1)}@keyframes pg{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* الهيكل */
+#side{position:fixed;inset-block:0;inset-inline-start:0;width:var(--side);background:var(--card);border-inline-end:1px solid var(--line);padding:18px 12px;display:none;flex-direction:column;gap:4px;z-index:7;overflow:auto}
+#side .brand{padding:6px 10px 18px}
+#side button,#nav button{position:relative}
+#side button{justify-content:flex-start;width:100%;background:none;color:var(--mut);padding:11px 14px;border-radius:var(--r2);font-weight:600;box-shadow:none}
+#side button:hover{background:var(--field);color:var(--tx);filter:none;transform:none}
+#side button.act{background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--pri)}
+#side hr{border:0;border-top:1px solid var(--line);margin:8px 6px}
+#side .nbadge{position:static;margin-inline-start:auto}
+#top{gap:var(--s2)}#top .tb{flex:1;max-width:420px}#top .tb input{padding-block:9px;border-radius:99px}
+.av0{padding:0;overflow:hidden;background:none}.av0 .avs{width:40px;height:40px}.acc{position:relative}
+.menu{position:absolute;inset-inline-end:0;top:calc(100% + 8px);min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:6px;display:grid;gap:2px;box-shadow:0 16px 40px #0004;z-index:20;animation:pop .18s}
+.menu button{background:none;justify-content:flex-start;width:100%;padding:10px 12px;border-radius:var(--r1);box-shadow:none}.menu button:hover{background:var(--field);filter:none;transform:none}.menu .danger{background:none;color:#e11d48}
+@media(min-width:901px){#side:not([hidden]){display:flex}body.shell>section,body.shell>#top{margin-inline-start:var(--side)}#nav{display:none!important}#top .brand.m{display:none}#top{justify-content:flex-end}#lobby .search{display:none}.fab{bottom:28px}}
+@media(max-width:900px){#top .tb,#bell{display:none}#nav{background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px)}#nav button{flex:1;min-width:0;border-radius:var(--r2)}#nav .nbadge{top:0;inset-inline-end:calc(50% - 24px)}#nav .act span svg{stroke-width:2.5}}
+/* هياكل التحميل */
+.skl{position:relative;overflow:hidden;background:var(--field);border:1px solid var(--line);border-radius:var(--r3);width:100%}
+.skl::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--pri) 14%,transparent),transparent 70%);animation:shm 1.3s infinite}
+@keyframes shm{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.skl.room{height:190px}.skl.post{height:420px}.skl.crow{height:68px;border-radius:var(--r2);margin-bottom:8px}.skl.pskl{height:300px}
+/* الغرف والملف */
+.room{border-radius:var(--r3)}.lk{position:absolute;bottom:10px;inset-inline-end:10px;background:#0007;border-radius:99px;padding:6px}.lk svg{width:16px;height:16px}
+.avs.on,.avl.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ok)}
+.cover3{border-radius:var(--r3)}.pinfo .row{gap:8px}
+#ostats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stt{background:var(--field);border-radius:var(--r2);padding:10px 4px;text-align:center;display:grid}.stt b{font-size:var(--t-lg);color:var(--pri)}.stt small{color:var(--mut);font-size:11px}
+/* الإعدادات */
+.set{max-width:640px;display:grid;gap:var(--s3)}.set .card{padding:6px 18px}.set h3{padding:12px 0 6px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.srow:first-of-type{border-top:0}
+.seg{display:flex;background:var(--field);border-radius:99px;padding:3px}.seg button{background:none;padding:7px 14px;border-radius:99px;font-size:var(--t-sm);box-shadow:none}.seg .act{background:var(--pri);color:#fff}
+.sw{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;padding:0;border:0;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw:checked{background:var(--pri)}.sw:checked::after{inset-inline-start:23px}
