@@ -73,7 +73,7 @@ const draw=()=>{const q=nz($("q").value.trim()),b=$("rooms");b.innerHTML="";draw
     if(r.img)c.style.background=`linear-gradient(#0000,#0008),url(${r.img}) center/cover`;if(r.state?.v)c.append(el("span","live","مباشر"));if(r.lock||r.custom){const l=ic("lock");l.classList.add("lk");if(r.custom)l.classList.add("cu");l.title=r.custom?"غرفة مخصصة":"غرفة خاصة";c.append(l)}if(r.hidden){const hd=el("span","hid","مخفية");c.append(hd)}{const p=ic("play");p.classList.add("pl");c.append(p)}
     const i=el("div","info");i.append(el("b",0,r.name),el("small",0,`${r.ownerName||"مالك"} · ${Object.keys(r.members||{}).length} مشاهد`));if(r.code)i.append(el("small","rid","ID: "+r.code));
     const fb=el("button","ib favb"+(FV.rooms[k]?" on":""));fb.innerHTML=svg("star");fb.setAttribute("aria-label","مفضلة");fb.onclick=e=>{e.stopPropagation();toggleFavRoom(k,r)};c.append(fb);d.append(c,i);d.onclick=()=>enter(k,r);b.append(d)})};
-function loadRooms(){if(rl)return;rl=1;sk($("rooms"),6,"room");onValue(ref(db,"rooms"),s=>{all=[];s.forEach(c=>all.push([c.key,c.val()]));draw();if(PR){const x=all.find(a=>a[0]==PR);if(x){PR=null;history.replaceState(null,"",location.pathname);enter(x[0],x[1])}}},e=>toast("تعذر تحميل الغرف: "+e.code))}
+function loadRooms(){if(rl)return;rl=1;sk($("rooms"),6,"room");onValue(ref(db,"rooms"),s=>{all=[];s.forEach(c=>{all.push([c.key,c.val()])});draw();if(PR){const x=all.find(a=>a[0]==PR);if(x){PR=null;history.replaceState(null,"",location.pathname);enter(x[0],x[1])}}},e=>toast("تعذر تحميل الغرف: "+e.code))}
 $("q").oninput=draw;
 $("fab").onclick=()=>(vw=="moments"?$("pdlg"):$("dlg")).showModal();$("dcancel").onclick=()=>$("dlg").close();
 $("mk").onclick=async()=>{const n=$("rname").value.trim();if(!n)return;const r=push(ref(db,"rooms"));
@@ -190,7 +190,7 @@ const send=()=>{const c=$("cm"),t=c.value.trim();if(!t)return;if(MUTE>now())retu
   c.addEventListener("focus",()=>{document.body.classList.add("typing");setTimeout(()=>{$("roomv").scrollTop=1e9;$("rchat").scrollTop=1e9},320)});
   c.addEventListener("blur",()=>document.body.classList.remove("typing"));
   /* زر الإرسال لا يسحب التركيز فيبقى الكيبورد مفتوحاً */
-  $("cs").addEventListener("pointerdown",e=>e.preventDefault());$("cs").addEventListener("mousedown",e=>e.preventDefault());$("cs").addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
+  $("cs").addEventListener("pointerdown",e=>e.preventDefault());$("cs").addEventListener("mousedown",e=>e.preventDefault());
   $("cs").onclick=()=>{send();c.focus({preventScroll:true})}}
 $("rts").onclick=()=>{const v=vid($("rtu").value),t=$("rtn").value.trim();if(!v||!t)return alert("أدخل اسم الفيديو ورابط يوتيوب صحيح");
   push(ref(db,`rooms/${rid}/requests`),{title:t,url:$("rtu").value,v,n:me.displayName||"ضيف",uid:me.uid});$("rtn").value=$("rtu").value=""};
@@ -266,7 +266,7 @@ async function rejectReq(f,k){try{await remove(ref(db,`followReq/${me.uid}/${f}`
 
 /* ---- اللحظات ---- */
 let posts=[],pl,pend,opened=new Set();
-function loadPosts(){if(pl)return;pl=1;sk($("feed"),2,"post");onValue(query(ref(db,"posts"),limitToLast(20)),s=>{posts=[];s.forEach(c=>posts.unshift([c.key,c.val()]));
+function loadPosts(){if(pl)return;pl=1;sk($("feed"),2,"post");onValue(query(ref(db,"posts"),limitToLast(20)),s=>{posts=[];s.forEach(c=>{posts.unshift([c.key,c.val()])});
   if(document.activeElement?.closest("#feed"))pend=1;else drawPosts()})}
 document.addEventListener("focusout",()=>{if(pend){pend=0;setTimeout(drawPosts,200)}});
 function drawPosts(){const f=$("feed");f.innerHTML="";if(!posts.length)f.append(el("div","empty-s","لا توجد لحظات بعد، شارك أول لحظة بزر +"));
@@ -307,7 +307,7 @@ function drawList(){const b=$("clist");b.innerHTML="";
     r.append(av(u,d.name),t);if(c?.unread)r.append(el("i","dot"));r.onclick=()=>openChat(u);b.append(r)})}
 function openChat(u){peer=u;cid=[me.uid,u].sort().join("_");show("chat");const d=U[u]||{};$("cname").replaceChildren(nmb(u,d.name));$("cav").replaceChildren(av(u,d.name));
   rep=null;$("rbar").hidden=true;$("mt").value="";btnIc();cu.forEach(f=>f());MS=[];rd=0;
-  cu=[onValue(query(ref(db,`chats/${cid}/messages`),limitToLast(60)),s=>{MS=[];s.forEach(c=>MS.push([c.key,c.val()]));drawMsgs();if(vw=="chat")markRead()}),
+  cu=[onValue(query(ref(db,`chats/${cid}/messages`),limitToLast(60)),s=>{MS=[];s.forEach(c=>{MS.push([c.key,c.val()])});drawMsgs();if(vw=="chat")markRead()}),
       onValue(ref(db,`chats/${cid}/read/${u}`),s=>{rd=s.val()||0;drawMsgs()})]}
 const markRead=()=>{set(ref(db,`chats/${cid}/read/${me.uid}`),serverTimestamp());if(UC[peer]?.unread)update(ref(db,`userChats/${me.uid}/${peer}`),{unread:false})};
 $("cback").onclick=()=>{cu.forEach(f=>f());cu=[];openMsgs()};
@@ -319,7 +319,7 @@ async function sendMsg(o){if(BL[peer])return toast("ألغِ حظر المستخ
   const pv=snip(o),a=serverTimestamp();
   await push(ref(db,`chats/${cid}/messages`),{...base,...o});
   await update(ref(db),{[`userChats/${me.uid}/${peer}`]:{last:pv,from:me.uid,at:a,unread:false},[`userChats/${peer}/${me.uid}`]:{last:pv,from:me.uid,at:a,unread:true}})}
-$("sb").onclick=()=>{const t=$("mt").value.trim();if(!t)return recStart();$("mt").value="";btnIc();sendMsg({t:t.slice(0,1000)})};
+$("sb").onclick=()=>{const t=$("mt").value.trim();if(!t)return recStart();$("mt").value="";btnIc();sendMsg({t:t.slice(0,1000)}).catch(e=>toast("تعذر الإرسال: "+(e.code||e.message)))};
 $("att").onclick=()=>$("adlg").showModal();
 $("a1").onclick=()=>$("fimg").click();$("a2").onclick=()=>$("fonce").click();$("a3").onclick=()=>$("ffile").click();
 $("fimg").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;$("adlg").close();try{sendMsg({ty:"img",img:await upl(f,900)})}catch(x){uerr(x)}};
@@ -327,7 +327,7 @@ $("fonce").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
 $("ffile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;$("adlg").close();if(f.size>2e6)return toast("الحد الأقصى للملف 2MB");
   const r=new FileReader();r.onload=()=>sendMsg({ty:"file",f:{n:f.name,s:f.size,d:r.result}});r.readAsDataURL(f)};
 function drawMsgs(){const l=$("mlist"),nb=l.scrollHeight-l.scrollTop-l.clientHeight<120||!l.children.length;l.innerHTML="";
-  MS.forEach(([k,m])=>{const mine=m.u===me.uid,b=el("div","bub "+(mine?"me":"he"));
+  MS.forEach(([k,m])=>{try{const mine=m.u===me.uid,b=el("div","bub "+(mine?"me":"he"));
     if(m.r){const q=el("div","rq");q.append(el("b",0,m.r.n),el("span",0,m.r.t));b.append(q)}
     if(m.ty=="img"){const i=new Image();i.src=m.img;i.className="mimg";i.onclick=()=>{$("vimg").src=m.img;$("vdlg").showModal()};b.append(i)}
     else if(m.ty=="once"){const o=el("div","once"+(m.img?"":" gone"));o.innerHTML=svg("eye");o.append(el("span",0,m.img?(mine?"صورة مؤقتة (لم تُفتح بعد)":"صورة مؤقتة · اضغط للعرض"):"تم قراءتها"));
@@ -342,7 +342,7 @@ function drawMsgs(){const l=$("mlist"),nb=l.scrollHeight-l.scrollTop-l.clientHei
     else b.append(el("span",0,m.t));
     const s=el("small"),tm=m.at?new Date(m.at).toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"}):"";s.append(document.createTextNode(tm));if(mine){const sn=m.at&&rd>=m.at,t=ic(sn?"check2":"check");t.classList.add("tick");if(sn)t.classList.add("seen");s.append(t)}
     const mm=el("button");mm.innerHTML=svg("more");mm.onclick=()=>menu(k,m);s.append(mm);b.append(s);
-    let tmr;b.onpointerdown=()=>tmr=setTimeout(()=>menu(k,m),500);b.onpointerup=b.onpointerleave=()=>clearTimeout(tmr);l.append(b)});
+    let tmr;b.onpointerdown=()=>tmr=setTimeout(()=>menu(k,m),500);b.onpointerup=b.onpointerleave=()=>clearTimeout(tmr);l.append(b)}catch(err){console.warn("bad msg",k,err)}});
   if(nb)l.scrollTop=l.scrollHeight}
 $("vdlg").onclose=()=>{if(onceK){update(ref(db,`chats/${cid}/messages/${onceK}`),{img:null,viewed:true});onceK=null}$("vimg").src=""};
 function menu(k,m){const b=$("mbtns");b.innerHTML="";const A=(t,f,c)=>{const x=el("button",c,t);x.onclick=()=>{$("mdlg").close();f()};b.append(x)};
@@ -364,7 +364,7 @@ async function recStart(){try{const st=await navigator.mediaDevices.getUserMedia
 function recStop(go){clearInterval(rt);const st=mr.stream,du=(Date.now()-t0)/1000;
   mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());ac.close();if(!go||du<1)return;
     const d=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(new Blob(chunks,{type:mr.mimeType}))});
-    const n=28,w=[],k=Math.max(1,wv.length/n);for(let i=0;i<n;i++)w.push(wv[Math.floor(i*k)]||2);sendMsg({ty:"aud",a:d,du,w})};
+    const n=28,w=[],k=Math.max(1,wv.length/n);for(let i=0;i<n;i++)w.push(wv[Math.floor(i*k)]||2);sendMsg({ty:"aud",a:d,du,w}).catch(e=>toast("تعذر إرسال الصوت: "+(e.code||e.message)))};
   mr.stop();$("rec").hidden=true;$("comp").hidden=false}
 $("rcx").onclick=()=>recStop(false);$("rok").onclick=()=>recStop(true);
 
