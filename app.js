@@ -118,7 +118,7 @@ $("seek").onchange=e=>{seeking=false;state?.v&&push_({t:+e.target.value})};
 /* ---- دخول الغرفة ---- */
 function enter(id,r){if(inRoom&&rid===id)return show("room");if(r.lock&&r.owner!==me.uid&&!UNL[id])return askPw(id,r);enter2(id,r)}
 function enter2(id,r){if(inRoom)leave();inRoom=1;
-  rid=id;rinfo={id,name:r.name,owner:r.owner||"",ownerName:r.ownerName||""};isOwner=r.owner===me.uid;if(isOwner&&!r.code)genCode(id).then(c=>update(ref(db,"rooms/"+id),{code:c})).catch(()=>{});state=null;show("room");mk();$("rt").textContent=r.name;setImg(r.img);
+  rid=id;rinfo={id,name:r.name,owner:r.owner||"",ownerName:r.ownerName||""};isOwner=r.owner===me.uid;if(isOwner&&!r.code)genCode(id).then(c=>update(ref(db,"rooms/"+id),{code:c})).catch(()=>{});state=null;show("room");mk();$("rt").textContent=r.name;setImg(r.img);bgOn();
   $("owner").hidden=!isOwner;$("rmore").hidden=!(isOwner||me.email==ADMIN);$("rcode").textContent=r.code?"ID "+r.code+" ":"";$("emp").hidden=false;$("rchat").replaceChildren(el("div","cw","مرحباً بكم في غرفة المشاهدة. أي محتوى مخالف أو مسيء سيتم حظره، ويمكنك الإبلاغ عن الغرفة أو أي عضو في أي وقت."));
   if(ready){try{player.stopVideo()}catch{}}
   const my=ref(db,`rooms/${id}/members/${me.uid}`);set(my,true);onDisconnect(my).remove();if(!isOwner)update(ref(db,`rooms/${id}/stats`),{joins:increment(1)}).catch(()=>{});push(ref(db,`rooms/${id}/chat`),{u:me.uid,n:me.displayName||"ضيف",ty:"join",at:serverTimestamp()}).catch(()=>{});
@@ -145,7 +145,7 @@ function enter2(id,r){if(inRoom)leave();inRoom=1;
   MEM=[];MODS={};MUTE=0;ST0={};tab(1);syncRfav();
   get(R("kicked/"+me.uid)).then(x=>{if((x.val()||0)>now()){toast("أنت مطرود من هذه الغرفة مؤقتاً");leave()}}).catch(()=>{});
 }
-const leave=()=>{inRoom=0;unsubs.forEach(u=>u());remove(ref(db,`rooms/${rid}/members/${me.uid}`));remove(ref(db,`rooms/${rid}/stage/${me.uid}`));try{player.pauseVideo()}catch{}show("lobby")};
+const leave=()=>{inRoom=0;bgOff();unsubs.forEach(u=>u());remove(ref(db,`rooms/${rid}/members/${me.uid}`));remove(ref(db,`rooms/${rid}/stage/${me.uid}`));try{player.pauseVideo()}catch{}show("lobby")};
 $("back").onclick=()=>show("lobby");const askLeave=()=>$("lvdlg").showModal();$("rx").onclick=askLeave;$("lvno").onclick=()=>$("lvdlg").close();$("lvok").onclick=()=>{$("lvdlg").close();leave()};
 
 
@@ -515,7 +515,7 @@ applySz(localStorage.xwsz||"m");seg("smode","xwmode",setMode,"auto");seg("ssz","
 
 /* ---- v4: غرفة صوتية، سجل دردشة، أيقونة عائمة ---- */
 let inRoom=0,STG={};const fl=$("fl");
-const setImg=v=>{if(rinfo)rinfo.img=v;[$("rav"),$("fli")].forEach(e=>{e.style.backgroundImage=v?`url(${v})`:"";e.textContent=v?"":(rinfo?.name||"")[0]||""});$("room").style.setProperty("--rbg",v?`url(${v})`:"none")};
+const setImg=v=>{if(rinfo)rinfo.img=v;[$("rav"),$("fli")].forEach(e=>{e.style.backgroundImage=v?`url(${v})`:"";e.textContent=v?"":(rinfo?.name||"")[0]||""});$("room").style.setProperty("--rbg",v?`url(${v})`:"none");if(bga&&inRoom)mediaSess()};
 function chatMsg(x){const m=x.val();if(m.u&&(BL[m.u]||isB(m.u)))return;const d=el("div",m.ty=="join"?"cj":"cm");d.dataset.k=x.key;const nm=el("b","cn");nm.append(nmb(m.u,m.n));nm.onclick=()=>openProfile(m.u);
   if(m.ty=="join")d.append(el("span",0,"تم الانضمام للغرفة "),nm);
   else{const a=av(m.u,m.n);a.onclick=()=>openProfile(m.u);const b=el("div","cb"),hd=el("div","ch");hd.append(nm);{const g=gbadge(U[m.u]||{});if(g)hd.append(g)}if(m.u===rinfo?.owner)hd.append(tagEl("مالك","own"));else if(MODS[m.u])hd.append(tagEl("مشرف","mod"));b.append(hd,el("div","ct2",m.t));d.append(a,b)}
@@ -600,3 +600,22 @@ const lgBack=()=>show(legalBack);$("tback").onclick=$("tback2").onclick=$("pback
 $("tagree").onclick=$("pagree").onclick=()=>{$("ragree").checked=true;show("register")};
 document.querySelectorAll("[data-eye]").forEach(b=>b.onclick=()=>{const i=$(b.dataset.eye);i.type=i.type=="password"?"text":"password"});
 $("rpw").addEventListener("input",e=>{const p=e.target.value;let s=0;if(p.length>=6)s++;if(p.length>=9)s++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))s++;if(/\d/.test(p)&&/[^A-Za-z0-9]/.test(p))s++;const m=$("pwm");m.style.width=(p?s*25:0)+"%";m.style.background=["#ef4444","#ef4444","#f59e0b","#84cc16","#22c55e"][s]});
+
+
+/* ---- v8: إبقاء صوت الغرفة يعمل في الخلفية (أفضل جهد) ---- */
+/* صوت صامت تقريباً يبقي الصفحة "تشغّل وسائط" فلا يُجمّدها المتصفح، + إشعار تحكم من نظام الجوال */
+const bgWav=(()=>{const sr=8000,n=sr*2,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,i%2?1:-1,true);let s="";new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return"data:audio/wav;base64,"+btoa(s)})();
+let bga=null;
+function mediaSess(){if(!("mediaSession"in navigator)||!rinfo||typeof MediaMetadata=="undefined")return;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:rinfo.name||"غرفة",artist:"XWatch",album:"غرفة مباشرة",artwork:rinfo.img?[{src:rinfo.img,sizes:"240x240",type:"image/jpeg"}]:[]});navigator.mediaSession.playbackState="playing";
+    navigator.mediaSession.setActionHandler("play",()=>{try{player.playVideo();bga?.play()}catch{}});navigator.mediaSession.setActionHandler("pause",()=>{try{player.pauseVideo()}catch{}})}catch{}}
+function bgOn(){try{if(!bga){bga=new Audio(bgWav);bga.loop=true;bga.volume=.03}bga.play().catch(()=>{});mediaSess()}catch{}}
+function bgOff(){try{bga?.pause();if("mediaSession"in navigator){navigator.mediaSession.playbackState="none";navigator.mediaSession.metadata=null}}catch{}}
+/* لو فشل التشغيل التلقائي، يبدأ مع أول لمسة داخل الغرفة */
+document.addEventListener("pointerdown",()=>{if(inRoom&&bga&&bga.paused)bgOn()},{passive:true});
+/* عند إخفاء الصفحة: حاول إبقاء الفيديو شغالاً، وعند العودة أعد المزامنة */
+document.addEventListener("visibilitychange",()=>{if(!inRoom||!ready||!state?.v)return;
+  if(document.hidden){[300,1500].forEach(t=>setTimeout(()=>{try{if(document.hidden&&state.p&&player.getPlayerState()!==1)player.playVideo()}catch{}},t))}
+  else{apply();bga?.play().catch(()=>{})}});
