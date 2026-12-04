@@ -483,9 +483,9 @@ let ip;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("ins
 $("inst").onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$("inst").hidden=true};
 
 /* ---- الإشعارات والتفاعلات والمتابعات ---- */
-let nl,N={},NTAB="notif",PIMG={};
-const notify=(uid,o)=>set(push(ref(db,"notifs/"+uid)),{...o,from:me.uid,fn:me.displayName||"",at:serverTimestamp(),read:false});
-function loadN(){if(nl)return;nl=1;onValue(query(ref(db,"notifs/"+me.uid),limitToLast(80)),s=>{N={};s.forEach(c=>{N[c.key]=c.val()});drawN()},e=>{console.warn("notifs read failed:",e.code);toast("تعذر تحميل الإشعارات: "+e.code)})}
+let nl,N={},NTAB="notif",PIMG={},rinfo,NGOT=-1;
+const notify=(uid,o)=>set(push(ref(db,"notifs/"+uid)),{...o,from:me.uid,fn:me.displayName||"",at:serverTimestamp(),read:false}).catch(e=>{console.error("notify failed:",e);toast("تعذر إرسال الإشعار: "+e.code);throw e});
+function loadN(){if(nl)return;nl=1;onValue(query(ref(db,"notifs/"+me.uid),limitToLast(80)),s=>{N={};s.forEach(c=>{N[c.key]=c.val()});NGOT=Object.keys(N).length;drawN()},e=>{console.warn("notifs read failed:",e.code);toast("تعذر تحميل الإشعارات: "+e.code)})}
 const nVis=n=>!!n&&!BL[n.from]&&!isB(n.from);
 function drawN(){
   const un=Object.values(N).filter(n=>!n.read&&nVis(n)).length;
@@ -500,7 +500,7 @@ function renderNotifs(){
   const types=NTAB=="inter"?IT:[...IT,"sys","follow","facc"];
   const ks=Object.keys(N).filter(k=>types.includes(N[k].ty)&&nVis(N[k])).sort((a,b)=>(N[b].at||0)-(N[a].at||0));
   $("nclr").hidden=!ks.length;
-  if(!ks.length)return box.append(el("div","empty-s",NTAB=="inter"?"لا توجد تفاعلات بعد":"لا توجد إشعارات بعد"));
+  if(!ks.length)return box.append(el("div","empty-s",(NTAB=="inter"?"لا توجد تفاعلات بعد":"لا توجد إشعارات بعد")+(NGOT>=0?" (السجلات المستلمة: "+NGOT+")":"")));
   ks.forEach(k=>box.append(IT.includes(N[k].ty)?interRow(k,N[k]):notifRow(k,N[k])));
 }
 function notifRow(k,n){const r=el("div","crow nit"+(n.read?"":" un")),t=el("div","ct");
