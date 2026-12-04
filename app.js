@@ -489,17 +489,18 @@ const nVis=n=>!!n&&!BL[n.from]&&!isB(n.from);
 function drawN(){
   const un=Object.values(N).filter(n=>!n.read&&nVis(n)).length;
   [$("nb"),$("nb2"),$("nb3")].forEach(b=>{b.hidden=!un;b.textContent=un>9?"9+":un});
-  if(vw=="notifs")renderNotifs();
+  if(!$("notifs").hidden){try{renderNotifs()}catch(e){console.error("notifs render:",e);$("nlist").replaceChildren(el("div","empty-s","تعذر عرض الإشعارات: "+(e.message||e)))}}
 }
 function renderNotifs(){
   const box=$("nlist");box.replaceChildren();
   [["nt1","notif"],["nt2","inter"],["nt3","follow"]].forEach(([id,t])=>$(id).classList.toggle("act",NTAB==t));
   if(NTAB=="follow")return drawFollowTab(box);
-  const types=NTAB=="inter"?["like","comment","reply","mention"]:["sys","follow","facc"];
+  const IT=["like","comment","reply","mention"];
+  const types=NTAB=="inter"?IT:[...IT,"sys","follow","facc"];
   const ks=Object.keys(N).filter(k=>types.includes(N[k].ty)&&nVis(N[k])).sort((a,b)=>(N[b].at||0)-(N[a].at||0));
   $("nclr").hidden=!ks.length;
   if(!ks.length)return box.append(el("div","empty-s",NTAB=="inter"?"لا توجد تفاعلات بعد":"لا توجد إشعارات بعد"));
-  ks.forEach(k=>box.append(NTAB=="inter"?interRow(k,N[k]):notifRow(k,N[k])));
+  ks.forEach(k=>box.append(IT.includes(N[k].ty)?interRow(k,N[k]):notifRow(k,N[k])));
 }
 function notifRow(k,n){const r=el("div","crow nit"+(n.read?"":" un")),t=el("div","ct");
   if(n.ty=="sys"){const lg=el("div","nlogo");lg.innerHTML='<svg><use href="#logo"/></svg>';r.append(lg);t.append(el("b",0,"XWatch"),el("span","nt",n.t||""))}
@@ -536,7 +537,7 @@ function drawFollowTab(box){
   if(!acc.length)box.append(el("div","empty-s","لا توجد موافقات بعد"));
   acc.forEach(f=>box.append(userRow(f)));
 }
-[["nt1","notif"],["nt2","inter"],["nt3","follow"]].forEach(([id,t])=>$(id).onclick=()=>{NTAB=t;drawN()});
+$("ntabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t={nt1:"notif",nt2:"inter",nt3:"follow"}[b.id];if(!t)return;NTAB=t;drawN()});
 $("bell").onclick=()=>{show("notifs");drawN();setTimeout(()=>{const u={};Object.keys(N).forEach(k=>{if(!N[k].read)u[k+"/read"]=true});if(Object.keys(u).length)update(ref(db,"notifs/"+me.uid),u).catch(()=>{})},1500)};
 $("nclr").onclick=()=>confirm("مسح كل الإشعارات؟")&&remove(ref(db,"notifs/"+me.uid)).catch(e=>toast("تعذر: "+e.code));
 
