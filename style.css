@@ -409,3 +409,16 @@ table,pre,code{max-width:100%;overflow:auto}
 .cmf{display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .cmf input{flex:1;min-width:0;border-radius:99px}
 .cmf .ib.pri{flex:none;background:linear-gradient(135deg,var(--pri),#6d28d9);color:#fff}
+
+/* ---- v10: ردود التعليقات، المنشن، التفاعلات والمتابعات ---- */
+.cmreps{display:grid;gap:12px;margin-inline-start:44px}
+.cmtog{background:none;padding:0;color:var(--mut);font-size:13px;font-weight:700;box-shadow:none;display:inline-flex;align-items:center;gap:6px}
+.cmtog .ic svg{width:16px;height:16px;transition:transform .2s}.cmtog .ic.up svg{transform:rotate(180deg)}
+.cmr{cursor:pointer}.cmr.rp .avs{width:28px;height:28px}
+.mention{color:var(--pri);font-weight:700}
+#cmbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--field);font-size:13px;color:var(--mut)}
+#cmbar .ib{width:32px;height:32px}
+.nthumb{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none;background:var(--line)}
+.nthumb.gone{display:none}
+.nq{margin:0;font-size:13px;color:var(--mut);word-break:break-word}
+.crow.inter .ct{flex:1;min-width:0;display:grid;gap:2px}

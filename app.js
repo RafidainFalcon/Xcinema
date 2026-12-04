@@ -274,7 +274,7 @@ function drawPosts(){const f=$("feed");f.innerHTML="";if(!posts.length)f.append(
     const liked=()=>{const q=posts.find(x=>x[0]==k);return !!(q&&q[1].likes&&q[1].likes[me.uid])};
     const like=()=>{const pr=ref(db,`posts/${k}/likes/${me.uid}`);
       if(liked())return remove(pr).catch(e=>toast("تعذر: "+e.code));
-      return set(pr,true).then(()=>{if(p.u!==me.uid)set(ref(db,`notifs/${p.u}/like_${k}_${me.uid}`),{ty:"like",from:me.uid,fn:me.displayName||"",at:serverTimestamp(),read:false}).catch(()=>{})}).catch(e=>toast("تعذر الإعجاب: "+e.code))};
+      return set(pr,true).then(()=>{if(p.u!==me.uid)set(ref(db,`notifs/${p.u}/like_${k}_${me.uid}`),{ty:"like",pk:k,from:me.uid,fn:me.displayName||"",at:serverTimestamp(),read:false}).catch(()=>{})}).catch(e=>toast("تعذر الإعجاب: "+e.code))};
     const a=av(p.u,p.n);a.onclick=()=>openProfile(p.u);const nm=el("div");nm.append((()=>{const b=el("b");b.append(nmb(p.u,p.n));return b})(),el("small",0,ago(p.at)));h.append(a,nm);
     if(p.u===me.uid){const x=el("button","ib");x.innerHTML=svg("trash");x.style.marginInlineStart="auto";x.onclick=()=>confirm("حذف المنشور؟")&&remove(ref(db,"posts/"+k));h.append(x)}
     const im=new Image();im.src=p.img;im.className="pimg";im.loading="lazy";const hr=el("span","bigheart");hr.innerHTML=svg("heart");const w=el("div","pw");w.append(im,hr);
@@ -287,30 +287,57 @@ function drawPosts(){const f=$("feed");f.innerHTML="";if(!posts.length)f.append(
     if(cn){const m=el("button","lnk","عرض "+cn+" تعليق");m.onclick=()=>openComments(k,p);info.append(m)}
     c.append(h,w,ac,info);f.append(c)})}
 
-/* ---- نافذة التعليقات (ملء الشاشة) ---- */
-let CM=null,CMP=null;
-function drawCm(v){const l=$("cmlist");l.replaceChildren();
-  const ks=Object.keys(v).filter(x=>!isB(v[x].u)).sort((a,b)=>(v[a].at||0)-(v[b].at||0));
-  if(!ks.length)return l.append(el("div","empty-s","لا توجد تعليقات بعد، كن أول من يعلّق"));
-  ks.forEach(x=>{const m=v[x],r=el("div","cmr"),t=el("div","cmb"),nmEl=el("b");nmEl.append(nmb(m.u,m.n));
-    t.append(nmEl,el("p","cmt2",m.t||""),el("small","cmtm",m.at?ago(m.at):""));
-    const a=av(m.u,m.n);a.onclick=()=>openProfile(m.u);r.append(a,t);l.append(r)});
-  l.scrollTop=l.scrollHeight}
-function openComments(k,p){
-  if(CM)CM();CM=null;CMP={k,u:p.u};
-  $("cmtitle").textContent="التعليقات · "+(p.n||"");
-  $("cmin").value="";
-  CM=onValue(ref(db,`posts/${k}/comments`),s=>{drawCm(s.val()||{})},e=>toast("تعذر تحميل التعليقات: "+e.code));
-  if(!$("cmdlg").open)$("cmdlg").showModal();
+/* ---- نافذة التعليقات: ردود، تعديل، حذف، منشن ---- */
+let CM=null,CMP=null,CMV={},CMST=null,CMOPEN=new Set();
+function appendMentions(p,text){String(text).split(/(@[A-Za-z0-9_\-]{1,20})/).forEach((seg,i)=>{if(i%2)p.append(el("span","mention",seg));else p.append(document.createTextNode(seg))})}
+async function notifyMentions(text,pk){const names=[...new Set((text.match(/@[A-Za-z0-9_\-]{1,20}/g)||[]).map(s=>s.slice(1).toLowerCase()))];
+  for(const nm of names){try{const uid=(await get(ref(db,"usernames/"+nm))).val();if(uid&&uid!==me.uid)notify(uid,{ty:"mention",pk,t:text.slice(0,80)}).catch(()=>{})}catch{}}}
+function drawCm(v){CMV=v;const l=$("cmlist");l.replaceChildren();
+  const all=Object.keys(v).filter(x=>v[x]&&!isB(v[x].u)).map(x=>[x,v[x]]).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
+  const tops=all.filter(([x,m])=>!m.r),reps={};
+  all.forEach(([x,m])=>{if(m.r)(reps[m.r]=reps[m.r]||[]).push([x,m])});
+  if(!tops.length)return l.append(el("div","empty-s","لا توجد تعليقات بعد، كن أول من يعلّق"));
+  tops.forEach(([x,m])=>{l.append(cmRow(x,m,false));const R=reps[x]||[];if(!R.length)return;
+    const open=CMOPEN.has(x),tg=el("button","cmtog"),arr=ic("chev");if(open)arr.classList.add("up");
+    tg.append(arr,document.createTextNode(open?" إخفاء الردود":` عرض ${R.length} ${R.length==1?"رد":"ردود"}`));
+    tg.onclick=()=>{open?CMOPEN.delete(x):CMOPEN.add(x);drawCm(CMV)};
+    const wrap=el("div","cmreps");wrap.append(tg);if(open)R.forEach(([rx,rm])=>wrap.append(cmRow(rx,rm,true)));l.append(wrap)});
 }
-async function sendComment(){const inp=$("cmin"),t=inp.value.trim();if(!t||!CMP)return;inp.value="";
-  try{await push(ref(db,`posts/${CMP.k}/comments`),{u:me.uid,n:me.displayName||"ضيف",t:t.slice(0,200),at:serverTimestamp()});
-    if(CMP.u!==me.uid)notify(CMP.u,{ty:"comment",t:t.slice(0,80)}).catch(()=>{})}
-  catch(e){toast("تعذر التعليق: "+e.code)}}
+function cmRow(x,m,isReply){const mine=m.u===me.uid,canDel=mine||!!(CMP&&CMP.u===me.uid);
+  const r=el("div","cmr"+(isReply?" rp":""));const a=av(m.u,m.n);a.onclick=e=>{e.stopPropagation();openProfile(m.u)};
+  const b=el("div","cmb"),nmEl=el("b");nmEl.append(nmb(m.u,m.n));
+  const tx=el("p","cmt2");appendMentions(tx,m.t||"");
+  b.append(nmEl,tx,el("small","cmtm",(m.at?ago(m.at):"")+(m.ed?" · معدّل":"")));
+  r.append(a,b);r.onclick=()=>cmMenu(x,m,mine,canDel);return r}
+function cmMenu(x,m,mine,canDel){const L=[["رد",()=>cmReply(x,m)]];
+  if(mine)L.push(["تعديل التعليق",()=>cmEdit(x,m)]);
+  if(canDel)L.push(["حذف التعليق",()=>cmDelete(x),"danger"]);
+  menu2(L)}
+function cmBar(t){$("cmbarT").textContent=t;$("cmbar").hidden=false}
+function cmReply(x,m){CMST={mode:"reply",id:m.r||x};const h=U[m.u]?.username;cmBar("رد على "+(m.n||"مستخدم"));$("cmin").value=h?"@"+h+" ":"";$("cmin").focus()}
+function cmEdit(x,m){CMST={mode:"edit",id:x};cmBar("تعديل التعليق");$("cmin").value=m.t||"";$("cmin").focus()}
+function cmCancel(){CMST=null;$("cmbar").hidden=true;$("cmin").value=""}
+async function cmDelete(x){if(!confirm("حذف التعليق؟"))return;try{await remove(ref(db,`posts/${CMP.k}/comments/${x}`))}catch(e){toast("تعذر الحذف: "+e.code)}}
+function openComments(k,p){if(CM)CM();CM=null;CMP={k,u:p.u};CMOPEN=new Set();cmCancel();
+  CM=onValue(ref(db,`posts/${k}/comments`),s=>drawCm(s.val()||{}),e=>toast("تعذر تحميل التعليقات: "+e.code));
+  if(!$("cmdlg").open)$("cmdlg").showModal()}
+async function sendComment(){const inp=$("cmin"),t=inp.value.trim();if(!t||!CMP)return;const st=CMST,k=CMP.k;
+  try{
+    if(st&&st.mode=="edit"){await update(ref(db,`posts/${k}/comments/${st.id}`),{t:t.slice(0,200),ed:true});cmCancel();return}
+    const d={u:me.uid,n:me.displayName||"ضيف",t:t.slice(0,200),at:serverTimestamp()};
+    if(st&&st.mode=="reply")d.r=st.id;
+    await push(ref(db,`posts/${k}/comments`),d);
+    cmCancel();
+    if(st&&st.mode=="reply"){const par=CMV[st.id];if(par&&par.u!==me.uid)notify(par.u,{ty:"reply",pk:k,t:t.slice(0,80)}).catch(()=>{})}
+    else if(CMP.u!==me.uid)notify(CMP.u,{ty:"comment",pk:k,t:t.slice(0,80)}).catch(()=>{});
+    notifyMentions(t,k);
+  }catch(e){toast("تعذر التعليق: "+e.code)}}
 $("cmsend").onclick=sendComment;
 $("cmin").onkeydown=e=>{if(e.key=="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();sendComment()}};
+$("cmbarX").onclick=cmCancel;
 $("cmx").onclick=()=>$("cmdlg").close();
-$("cmdlg").addEventListener("close",()=>{if(CM)CM();CM=null;CMP=null});
+$("cmdlg").addEventListener("close",()=>{if(CM)CM();CM=null;CMP=null;CMST=null});
+
 
 $("ppub").onclick=async()=>{const f=$("pfile").files[0];if(!f)return toast("اختر صورة");const b=$("ppub");b.disabled=true;b.textContent="جارٍ النشر…";
   try{const img=await upl(f,800);await push(ref(db,"posts"),{u:me.uid,n:me.displayName||"ضيف",img,cap:$("pcap").value.trim(),at:serverTimestamp()});
@@ -454,24 +481,64 @@ async function adTab(t){adt=t;[...$("atabs").children].forEach(b=>b.classList.to
 let ip;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("inst").hidden=false});
 $("inst").onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$("inst").hidden=true};
 
-/* ---- الإشعارات ---- */
-let nl,N={},rinfo;
+/* ---- الإشعارات والتفاعلات والمتابعات ---- */
+let nl,N={},NTAB="notif",PIMG={};
 const notify=(uid,o)=>set(push(ref(db,"notifs/"+uid)),{...o,from:me.uid,fn:me.displayName||"",at:serverTimestamp(),read:false});
-function loadN(){if(nl)return;nl=1;onValue(query(ref(db,"notifs/"+me.uid),limitToLast(60)),s=>{N=s.val()||{};drawN()},e=>console.warn("notifs read failed:",e.code))}
-function allN(){const M={...N};Object.keys(FQ||{}).forEach(f=>{if(!Object.values(N).some(n=>n.ty=="freq"&&n.from==f))M["fq_"+f]={ty:"freq",from:f,fn:FQ[f]?.n||U[f]?.name||"",at:FQ[f]?.at||now(),read:false,syn:1}});return M}
-function drawN(){const N0=N;N=allN();try{drawN2()}finally{N=N0}}
-function drawN2(){const vis=k=>!BL[N[k].from]&&!isB(N[k].from)&&(N[k].ty!="freq"||FQ[N[k].from]),un=Object.keys(N).filter(k=>!N[k].read&&vis(k)).length;[$("nb"),$("nb2"),$("nb3")].forEach(b=>{b.hidden=!un;b.textContent=un>9?"9+":un});
-  if(vw!="notifs")return;const b=$("nlist");b.innerHTML="";const ks=Object.keys(N).filter(vis).sort((x,y)=>(N[y].at||0)-(N[x].at||0));$("nclr").hidden=!ks.length;
-  if(!ks.length)return b.append(el("div","empty-s","لا توجد إشعارات بعد"));
-  ks.forEach(k=>{const n=N[k],r=el("div","crow nit"+(n.read?"":" un")),t=el("div","ct");
-    if(n.ty=="sys"){const lg=el("div","nlogo");lg.innerHTML='<svg><use href="#logo"/></svg>';r.append(lg);t.append(el("b",0,"XWatch"),el("span","nt",n.t||""))}
-    else{r.append(av(n.from,n.fn));const x={like:"أعجب بمنشورك",comment:"علّق على منشورك: «"+(n.t||"")+"»",follow:"بدأ بمتابعتك",freq:"أرسل لك طلب متابعة",facc:"قبل طلب متابعتك"}[n.ty]||"";t.append(el("b",0,n.fn||U[n.from]?.name||"مستخدم"),el("span","nt",x))}
-    t.append(el("small",0,(n.ty=="sys"?"رسالة من التطبيق · ":"")+ago(n.at)));
-    if(n.ty=="freq"){const ar=el("div","row"),ok=el("button","pri","قبول"),no=el("button","danger","رفض");ok.onclick=e=>{e.stopPropagation();acceptReq(n.from,k)};no.onclick=e=>{e.stopPropagation();rejectReq(n.from,k)};ar.append(ok,no);t.append(ar)}
-    r.append(t);if(!n.read)r.append(el("i","dot"));
-    r.onclick=()=>["follow","freq","facc"].includes(n.ty)?openProfile(n.from):n.ty!="sys"&&show("moments");b.append(r)})}
-$("bell").onclick=()=>{show("notifs");drawN();setTimeout(()=>{const u={};Object.keys(N).forEach(k=>{if(!N[k].read&&!k.startsWith("fq_"))u[k+"/read"]=true});if(Object.keys(u).length)update(ref(db,"notifs/"+me.uid),u).catch(()=>{})},1500)};
-$("nclr").onclick=()=>confirm("مسح كل الإشعارات؟")&&remove(ref(db,"notifs/"+me.uid)).catch(()=>{});
+function loadN(){if(nl)return;nl=1;onValue(query(ref(db,"notifs/"+me.uid),limitToLast(80)),s=>{N={};s.forEach(c=>{N[c.key]=c.val()});drawN()},e=>{console.warn("notifs read failed:",e.code);toast("تعذر تحميل الإشعارات: "+e.code)})}
+const nVis=n=>!!n&&!BL[n.from]&&!isB(n.from);
+function drawN(){
+  const un=Object.values(N).filter(n=>!n.read&&nVis(n)).length;
+  [$("nb"),$("nb2"),$("nb3")].forEach(b=>{b.hidden=!un;b.textContent=un>9?"9+":un});
+  if(vw=="notifs")renderNotifs();
+}
+function renderNotifs(){
+  const box=$("nlist");box.replaceChildren();
+  [["nt1","notif"],["nt2","inter"],["nt3","follow"]].forEach(([id,t])=>$(id).classList.toggle("act",NTAB==t));
+  if(NTAB=="follow")return drawFollowTab(box);
+  const types=NTAB=="inter"?["like","comment","reply","mention"]:["sys","follow","facc"];
+  const ks=Object.keys(N).filter(k=>types.includes(N[k].ty)&&nVis(N[k])).sort((a,b)=>(N[b].at||0)-(N[a].at||0));
+  $("nclr").hidden=!ks.length;
+  if(!ks.length)return box.append(el("div","empty-s",NTAB=="inter"?"لا توجد تفاعلات بعد":"لا توجد إشعارات بعد"));
+  ks.forEach(k=>box.append(NTAB=="inter"?interRow(k,N[k]):notifRow(k,N[k])));
+}
+function notifRow(k,n){const r=el("div","crow nit"+(n.read?"":" un")),t=el("div","ct");
+  if(n.ty=="sys"){const lg=el("div","nlogo");lg.innerHTML='<svg><use href="#logo"/></svg>';r.append(lg);t.append(el("b",0,"XWatch"),el("span","nt",n.t||""))}
+  else{r.append(av(n.from,n.fn));t.append(el("b",0,n.fn||U[n.from]?.name||"مستخدم"),el("span","nt",{follow:"بدأ بمتابعتك",facc:"قبل طلب متابعتك"}[n.ty]||""))}
+  t.append(el("small",0,ago(n.at)));r.append(t);if(!n.read)r.append(el("i","dot"));
+  r.onclick=()=>{if(n.ty!="sys"&&n.from)openProfile(n.from)};return r}
+function interRow(k,n){const r=el("div","crow inter"+(n.read?"":" un")),t=el("div","ct");
+  const nm=el("b");nm.append(nmb(n.from,n.fn));
+  const what={like:"أعجب بمنشورك",comment:"علّق على منشورك",reply:"رد على تعليقك",mention:"ذكرك في تعليق"}[n.ty]||"";
+  t.append(nm,el("span","nt",what));if(n.t)t.append(el("p","nq",n.t));t.append(el("small",0,ago(n.at)));
+  r.append(av(n.from,n.fn),t);
+  if(n.pk){const im=new Image();im.className="nthumb";im.loading="lazy";thumbOf(n.pk,im);r.append(im)}
+  if(!n.read)r.append(el("i","dot"));
+  r.onclick=()=>{if(n.pk)show("moments")};return r}
+function thumbOf(pk,im){if(PIMG[pk]){im.src=PIMG[pk];return}
+  get(ref(db,"posts/"+pk+"/img")).then(s=>{if(s.exists()){PIMG[pk]=s.val();im.src=PIMG[pk]}else im.classList.add("gone")}).catch(()=>im.classList.add("gone"))}
+function secTitle(t){const h=el("h3",0,t);h.style.margin="14px 0 8px";return h}
+function userRow(f,name,username,btns){const u=U[f]||{};const r=el("div","crow"),t=el("div","ct");const nm=el("b");nm.append(nmb(f,name||u.name));t.append(nm,el("small",0,username?"@"+username:(u.username?"@"+u.username:"")));
+  r.append(av(f,name||u.name),t);btns.forEach(b=>r.append(b));r.onclick=e=>{if(e.target.closest("button"))return;openProfile(f)};return r}
+function drawFollowTab(box){
+  $("nclr").hidden=true;
+  const req=Object.keys(FQ||{}).filter(f=>!BL[f]&&!isB(f));
+  const fol=Object.keys(FR||{}).filter(f=>!BL[f]&&!isB(f));
+  const acc=Object.keys(FW||{}).filter(f=>!BL[f]&&!isB(f));
+  box.append(secTitle("طلبات المتابعة"));
+  if(!req.length)box.append(el("div","empty-s","لا توجد طلبات متابعة"));
+  req.forEach(f=>{const ok=el("button","pri","قبول"),no=el("button","danger","رفض");
+    ok.onclick=()=>acceptReq(f,"freq_"+f);no.onclick=()=>rejectReq(f,"freq_"+f);
+    box.append(userRow(f,FQ[f]?.n,null,[ok,no]))});
+  box.append(secTitle("يتابعونك"));
+  if(!fol.length)box.append(el("div","empty-s","لا يوجد متابعون بعد"));
+  fol.forEach(f=>box.append(userRow(f)));
+  box.append(secTitle("وافقوا على طلبك"));
+  if(!acc.length)box.append(el("div","empty-s","لا توجد موافقات بعد"));
+  acc.forEach(f=>box.append(userRow(f)));
+}
+[["nt1","notif"],["nt2","inter"],["nt3","follow"]].forEach(([id,t])=>$(id).onclick=()=>{NTAB=t;drawN()});
+$("bell").onclick=()=>{show("notifs");drawN();setTimeout(()=>{const u={};Object.keys(N).forEach(k=>{if(!N[k].read)u[k+"/read"]=true});if(Object.keys(u).length)update(ref(db,"notifs/"+me.uid),u).catch(()=>{})},1500)};
+$("nclr").onclick=()=>confirm("مسح كل الإشعارات؟")&&remove(ref(db,"notifs/"+me.uid)).catch(e=>toast("تعذر: "+e.code));
 
 /* ---- الإبلاغ عن غرفة ---- */
 const RT=["محتوى مخالف أو غير لائق","إساءة أو تحرش","انتحال أو احتيال","سبام أو إعلانات","أخرى (اكتب بلاغك)"];let rpT=null,rpLast=0;
@@ -490,7 +557,7 @@ let VF={},BL={},FV={rooms:{},posts:{}},FW={},FR={},FQ={},PEND={},BNL={},flg,qm="
 function loadF(){if(flg)return;flg=1;
   onValue(ref(db,"banned"),s=>{BNL=s.val()||{};if(vw=="lobby")draw();if(vw=="moments")drawPosts();if(vw=="room")drawMembers();if(vw=="msgs")drawList();drawN()},()=>{});
   if(me.email==ADMIN)get(ref(db,"bans")).then(s=>{const u={};s.forEach(c=>{u[c.key]=c.val().until||0});if(Object.keys(u).length)update(ref(db,"banned"),u)}).catch(()=>{});
-  onValue(ref(db,"following/"+me.uid),s=>{FW=s.val()||{};if(vw=="lobby")draw()},()=>{});onValue(ref(db,"followers/"+me.uid),s=>{FR=s.val()||{};if(vw=="lobby")draw()},()=>{});onValue(ref(db,"followReq/"+me.uid),s=>{FQ=s.val()||{};drawN()},()=>{});
+  onValue(ref(db,"following/"+me.uid),s=>{FW=s.val()||{};if(vw=="lobby")draw();if(vw=="notifs")drawN()},()=>{});onValue(ref(db,"followers/"+me.uid),s=>{FR=s.val()||{};if(vw=="lobby")draw();if(vw=="notifs")drawN()},()=>{});onValue(ref(db,"followReq/"+me.uid),s=>{FQ=s.val()||{};drawN()},()=>{});
   onValue(ref(db,"verified"),s=>{VF=s.val()||{}},()=>{});
   onValue(ref(db,"blocks/"+me.uid),s=>{BL=s.val()||{};if(vw=="lobby")draw();if(vw=="moments")drawPosts();if(vw=="blocked")drawBlocked();if(vw=="msgs")drawList();drawN()},()=>{});
   onValue(ref(db,"favs/"+me.uid),s=>{const v=s.val()||{};FV={rooms:v.rooms||{},posts:v.posts||{}};if(vw=="lobby")draw();if(vw=="moments")drawPosts();if(vw=="favs")drawFavs();if(vw=="room")syncRfav()},()=>{})}
