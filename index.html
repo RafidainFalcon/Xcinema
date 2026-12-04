@@ -192,6 +192,7 @@
 <dialog id="ctydlg"><div class="dg"><h3>اختر دولتك</h3><div class="fld"><span data-i="search"></span><input id="ctyq" placeholder="ابحث عن دولة…" autocomplete="off"></div><div class="ctyl" id="ctyl"></div><button onclick="this.closest('dialog').close()">إغلاق</button></div></dialog>
 <dialog id="audlg"><div class="dg"><h3>تعديل يوزر المستخدم</h3><p class="mut">بدون قيود الطول (حتى 20 حرفاً: أحرف وأرقام و _ و -). اتركه فارغاً لحذف اليوزر.</p><input id="auin" dir="ltr" maxlength="20" autocomplete="off"><div class="err" id="auer"></div><div class="row"><button class="pri" id="auok" style="flex:1">حفظ</button><button onclick="this.closest('dialog').close()">إلغاء</button></div></div></dialog>
 
+<dialog id="cmdlg" class="cmdlg"><div class="cmw"><header class="cmh"><button class="ib" id="cmx" data-i="x" aria-label="إغلاق"></button><b id="cmtitle">التعليقات</b><span style="width:40px"></span></header><div class="cmlist" id="cmlist"></div><div class="cmf"><input id="cmin" placeholder="اكتب تعليقاً…" maxlength="200" autocomplete="off" enterkeyhint="send"><button class="ib pri" id="cmsend" data-i="send" aria-label="إرسال"></button></div></div></dialog>
 <dialog id="pdlg"><div class="dg"><h3>لحظة جديدة</h3>
   <input id="pfile" type="file" accept="image/*"><input id="pcap" placeholder="اكتب وصفاً…" maxlength="300">
   <div class="row"><button class="pri" id="ppub" style="flex:1">نشر</button><button onclick="this.closest('dialog').close()">إلغاء</button></div></div></dialog>

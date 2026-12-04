@@ -267,26 +267,51 @@ async function rejectReq(f,k){try{await remove(ref(db,`followReq/${me.uid}/${f}`
 /* ---- اللحظات ---- */
 let posts=[],pl,pend,opened=new Set();
 function loadPosts(){if(pl)return;pl=1;sk($("feed"),2,"post");onValue(query(ref(db,"posts"),limitToLast(20)),s=>{posts=[];s.forEach(c=>{posts.unshift([c.key,c.val()])});
-  if(document.activeElement?.closest("#feed"))pend=1;else drawPosts()})}
+  if(document.activeElement?.closest("#feed")&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))pend=1;else drawPosts()})}
 document.addEventListener("focusout",()=>{if(pend){pend=0;setTimeout(drawPosts,200)}});
 function drawPosts(){const f=$("feed");f.innerHTML="";if(!posts.length)f.append(el("div","empty-s","لا توجد لحظات بعد، شارك أول لحظة بزر +"));
-  posts.filter(([k,p])=>!BL[p.u]&&!isB(p.u)).forEach(([k,p])=>{const c=el("article","post"),h=el("div","ph"),l=p.likes||{},n=Object.keys(l).filter(x=>!isB(x)).length,mine=!!l[me.uid],pr=ref(db,`posts/${k}/likes/${me.uid}`);
+  posts.filter(([k,p])=>!BL[p.u]&&!isB(p.u)).forEach(([k,p])=>{const c=el("article","post"),h=el("div","ph"),l=p.likes||{},n=Object.keys(l).filter(x=>!isB(x)).length,mine=!!l[me.uid];
+    const liked=()=>{const q=posts.find(x=>x[0]==k);return !!(q&&q[1].likes&&q[1].likes[me.uid])};
+    const like=()=>{const pr=ref(db,`posts/${k}/likes/${me.uid}`);
+      if(liked())return remove(pr).catch(e=>toast("تعذر: "+e.code));
+      return set(pr,true).then(()=>{if(p.u!==me.uid)set(ref(db,`notifs/${p.u}/like_${k}_${me.uid}`),{ty:"like",from:me.uid,fn:me.displayName||"",at:serverTimestamp(),read:false}).catch(()=>{})}).catch(e=>toast("تعذر الإعجاب: "+e.code))};
     const a=av(p.u,p.n);a.onclick=()=>openProfile(p.u);const nm=el("div");nm.append((()=>{const b=el("b");b.append(nmb(p.u,p.n));return b})(),el("small",0,ago(p.at)));h.append(a,nm);
     if(p.u===me.uid){const x=el("button","ib");x.innerHTML=svg("trash");x.style.marginInlineStart="auto";x.onclick=()=>confirm("حذف المنشور؟")&&remove(ref(db,"posts/"+k));h.append(x)}
     const im=new Image();im.src=p.img;im.className="pimg";im.loading="lazy";const hr=el("span","bigheart");hr.innerHTML=svg("heart");const w=el("div","pw");w.append(im,hr);
-    const lk=()=>{if(mine)return remove(pr);if(p.u!==me.uid)set(ref(db,`notifs/${p.u}/like_${k}_${me.uid}`),{ty:"like",from:me.uid,fn:me.displayName||"",at:serverTimestamp(),read:false}).catch(()=>{});return set(pr,true)};
-    w.ondblclick=()=>{hr.classList.remove("go");void hr.offsetWidth;hr.classList.add("go");if(!mine)lk()};
-    const ac=el("div","pa"),hb=el("button","ib"+(mine?" liked":""));hb.innerHTML=svg("heart");hb.onclick=lk;
-    const cb=el("button","ib");cb.innerHTML=svg("chat");const bk=el("button","ib bkb"+(FV.posts[k]?" on":""));bk.innerHTML=svg("bookmark");bk.style.marginInlineStart="auto";bk.setAttribute("aria-label","حفظ");bk.onclick=()=>{const pp=ref(db,`favs/${me.uid}/posts/${k}`);FV.posts[k]?remove(pp):set(pp,true)};ac.append(hb,cb,bk);
-    const cm=p.comments||{},cn=Object.values(cm).filter(m=>!isB(m.u)).length,info=el("div","pi");info.append(el("b",0,n+" إعجاب"));
+    w.ondblclick=()=>{hr.classList.remove("go");void hr.offsetWidth;hr.classList.add("go");if(!liked())like()};
+    const ac=el("div","pa"),hb=el("button","ib"+(mine?" liked":""));hb.innerHTML=svg("heart");hb.setAttribute("aria-label","إعجاب");hb.onclick=like;
+    const cb=el("button","ib");cb.innerHTML=svg("chat");cb.setAttribute("aria-label","تعليقات");cb.onclick=()=>openComments(k,p);
+    const bk=el("button","ib bkb"+(FV.posts[k]?" on":""));bk.innerHTML=svg("bookmark");bk.style.marginInlineStart="auto";bk.setAttribute("aria-label","حفظ");bk.onclick=()=>{const pp=ref(db,`favs/${me.uid}/posts/${k}`);FV.posts[k]?remove(pp):set(pp,true)};ac.append(hb,cb,bk);
+    const cn=Object.values(p.comments||{}).filter(m=>!isB(m.u)).length,info=el("div","pi");info.append(el("b",0,n+" إعجاب"));
     if(p.cap){const t=el("p");t.append(el("b",0,p.n+" "),document.createTextNode(p.cap));info.append(t)}
-    const box=el("div","cbox");box.hidden=!opened.has(k);
-    Object.values(cm).filter(m=>!isB(m.u)).forEach(m=>{const t=el("p","cmt");t.append(el("b",0,m.n+" "),document.createTextNode(m.t));box.append(t)});
-    const inp=el("input");inp.placeholder="اكتب تعليقاً…";
-    inp.onkeydown=e=>{if(e.key=="Enter"&&inp.value.trim()){push(ref(db,`posts/${k}/comments`),{u:me.uid,n:me.displayName||"ضيف",t:inp.value.trim().slice(0,200),at:serverTimestamp()});if(p.u!==me.uid)notify(p.u,{ty:"comment",t:inp.value.trim().slice(0,80)}).catch(()=>{});inp.value=""}};
-    box.append(inp);const tg=()=>{opened.has(k)?opened.delete(k):opened.add(k);box.hidden=!box.hidden};cb.onclick=tg;
-    if(cn){const m=el("button","lnk","عرض "+cn+" تعليق");m.onclick=tg;info.append(m)}
-    c.append(h,w,ac,info,box);f.append(c)})}
+    if(cn){const m=el("button","lnk","عرض "+cn+" تعليق");m.onclick=()=>openComments(k,p);info.append(m)}
+    c.append(h,w,ac,info);f.append(c)})}
+
+/* ---- نافذة التعليقات (ملء الشاشة) ---- */
+let CM=null,CMP=null;
+function drawCm(v){const l=$("cmlist");l.replaceChildren();
+  const ks=Object.keys(v).filter(x=>!isB(v[x].u)).sort((a,b)=>(v[a].at||0)-(v[b].at||0));
+  if(!ks.length)return l.append(el("div","empty-s","لا توجد تعليقات بعد، كن أول من يعلّق"));
+  ks.forEach(x=>{const m=v[x],r=el("div","cmr"),t=el("div","cmb"),nmEl=el("b");nmEl.append(nmb(m.u,m.n));
+    t.append(nmEl,el("p","cmt2",m.t||""),el("small","cmtm",m.at?ago(m.at):""));
+    const a=av(m.u,m.n);a.onclick=()=>openProfile(m.u);r.append(a,t);l.append(r)});
+  l.scrollTop=l.scrollHeight}
+function openComments(k,p){
+  if(CM)CM();CM=null;CMP={k,u:p.u};
+  $("cmtitle").textContent="التعليقات · "+(p.n||"");
+  $("cmin").value="";
+  CM=onValue(ref(db,`posts/${k}/comments`),s=>{drawCm(s.val()||{})},e=>toast("تعذر تحميل التعليقات: "+e.code));
+  if(!$("cmdlg").open)$("cmdlg").showModal();
+}
+async function sendComment(){const inp=$("cmin"),t=inp.value.trim();if(!t||!CMP)return;inp.value="";
+  try{await push(ref(db,`posts/${CMP.k}/comments`),{u:me.uid,n:me.displayName||"ضيف",t:t.slice(0,200),at:serverTimestamp()});
+    if(CMP.u!==me.uid)notify(CMP.u,{ty:"comment",t:t.slice(0,80)}).catch(()=>{})}
+  catch(e){toast("تعذر التعليق: "+e.code)}}
+$("cmsend").onclick=sendComment;
+$("cmin").onkeydown=e=>{if(e.key=="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();sendComment()}};
+$("cmx").onclick=()=>$("cmdlg").close();
+$("cmdlg").addEventListener("close",()=>{if(CM)CM();CM=null;CMP=null});
+
 $("ppub").onclick=async()=>{const f=$("pfile").files[0];if(!f)return toast("اختر صورة");const b=$("ppub");b.disabled=true;b.textContent="جارٍ النشر…";
   try{const img=await upl(f,800);await push(ref(db,"posts"),{u:me.uid,n:me.displayName||"ضيف",img,cap:$("pcap").value.trim(),at:serverTimestamp()});
     $("pdlg").close();$("pfile").value=$("pcap").value="";toast("تم النشر")}catch(e){uerr(e)}
