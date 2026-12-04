@@ -118,7 +118,8 @@ $("seek").onchange=e=>{seeking=false;state?.v&&push_({t:+e.target.value})};
 
 /* ---- دخول الغرفة ---- */
 function enter(id,r){if(inRoom&&rid===id)return show("room");if(r.lock&&r.owner!==me.uid&&!UNL[id])return askPw(id,r);enter2(id,r)}
-function enter2(id,r){if(inRoom)leave();inRoom=1;
+function enter2(id,r){try{enter2Core(id,r)}catch(e){console.error("enter room:",e);alert("خطأ عند دخول الغرفة: "+(e.message||e))}}
+function enter2Core(id,r){if(inRoom)leave();inRoom=1;
   rid=id;rinfo={id,name:r.name,owner:r.owner||"",ownerName:r.ownerName||""};micReq=r.micMode==="req";isOwner=r.owner===me.uid;if(isOwner&&!r.code)genCode(id).then(c=>update(ref(db,"rooms/"+id),{code:c})).catch(()=>{});state=null;show("room");mk();$("rt").textContent=r.name;setImg(r.img);bgOn();
   $("owner").hidden=!isOwner;$("rmore").hidden=!(isOwner||me.email==ADMIN);$("rcode").textContent=r.code?"ID "+r.code+" ":"";$("emp").hidden=false;$("rchat").replaceChildren(el("div","cw","مرحباً بكم في غرفة المشاهدة. أي محتوى مخالف أو مسيء سيتم حظره، ويمكنك الإبلاغ عن الغرفة أو أي عضو في أي وقت."));
   if(ready){try{player.stopVideo()}catch{}}
