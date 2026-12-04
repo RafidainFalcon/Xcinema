@@ -350,3 +350,48 @@ dialog{max-height:92dvh;overflow:auto}
 .banav{background:#6b7280!important;color:#f3f4f6;display:grid;place-items:center}.banav svg{width:58%;height:58%}
 /* صفحات الشروط */
 .lg-pg{min-height:100dvh}.doc{max-width:760px;line-height:1.95}.doc h3{margin:24px 0 6px;color:var(--pri)}.doc p,.doc li{color:var(--mut)}.doc ul{padding-inline-start:22px;display:grid;gap:4px}.doc-act{margin-top:26px}
+
+
+/* ===== v9: مايكات بالنقر + كراسي الانتظار + تنظيم كل الأحجام ===== */
+:root{--seat:clamp(46px,14.5vw,58px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden}
+img,video,svg{max-width:100%}
+input,textarea,select{font-size:max(16px,1em)}
+.seat{width:var(--seat);height:var(--seat)}
+.seat.chair{border-style:solid;border-color:#c4b5fd66;color:#c4b5fd;background:#8b5cf61f}
+.seat.chair svg{width:55%;height:55%}
+.seat.chair.wait{border-color:#fbbf24;color:#fbbf24;background:#f59e0b22;animation:spk 1.6s infinite}
+.seat.chair::after{content:"طلب";color:#c4b5fdcc}
+.seat.chair.wait::after{content:"بانتظار";color:#fbbf24}
+.mqs{display:grid;gap:6px;margin-bottom:8px;padding:8px;border-radius:16px;background:#f59e0b14;border:1px solid #f59e0b44}
+.mqs[hidden]{display:none}.mqh{font-size:.8125rem;font-weight:800;color:#fbbf24;padding:0 4px}
+.crow.mq{padding:6px 8px;gap:8px}.crow.mq .ib,.crow.mq button{width:36px;height:36px;padding:0;border-radius:50%;margin:0}.crow.mq .ct small{color:#fcd34d}
+.srow2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);text-align:start}.srow2 span{display:grid;gap:2px}.srow2 small{font-size:.75rem}
+.lk.cu{background:#f59e0bdd;color:#fff}.hid{position:absolute;top:10px;inset-inline-end:10px;background:#0009;color:#fcd34d;font-size:11px;padding:3px 10px;border-radius:99px}
+/* شارة العمر/الجنس أصغر ولا تخرج من الشاشة */
+.gb{font-size:10px;line-height:15px;padding:0 6px;gap:2px;margin-inline-start:4px;flex:none;font-weight:700}
+.ch{flex-wrap:nowrap;min-width:0}.ch .cn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42%}.ch .tm{flex:none}.ch .rtag{flex:none;margin-inline-end:0}
+.ct b{display:flex;align-items:center;min-width:0;flex-wrap:wrap;gap:2px}.ct b .gb{margin-inline-start:2px}
+.cb{max-width:calc(100% - 46px);overflow:hidden}
+.pmeta{gap:6px}.pmeta .gb{font-size:11px;padding:1px 8px}
+/* الغرفة: الكيبورد */
+#room:not([hidden]):not(.bgr){inset:auto;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh)}
+@supports not (height:100dvh){#room:not([hidden]):not(.bgr){height:var(--vvh,100vh)}}
+.rbar{gap:6px}.rbar input{min-width:0;font-size:16px}.rbar .ib{flex:none}
+/* الشاشة لا تبتلع الصفحة في الوضع الأفقي/الشاشات القصيرة */
+@media(max-width:899px){.screen{width:min(100%,calc(36dvh*16/9));margin-inline:auto}.screen.fs{width:100vw}}
+body.typing .rl .ctrl{display:none}
+/* تنظيم الشبكات والصفحات حسب الحجم */
+.wrap{padding-inline:clamp(12px,4vw,24px)}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:901px){.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+@media(min-width:1400px){.wrap{max-width:1240px}}
+@media(max-width:380px){.wrap{padding-bottom:96px}h2{font-size:1.45rem}.cover{height:96px}.rh .ib{width:34px;height:34px}.rin b{font-size:15px}.seats{gap:24px 2px;padding-inline:2px}.rbar #cs,.rbar #stk{width:38px;height:38px}}
+@media(max-height:520px) and (orientation:landscape){#nav{display:none!important}.auth{align-items:start}.wrap{padding-bottom:30px}#roomv{overflow-y:auto}}
+.feed,.pbw,.set,.doc{width:100%}
+dialog{width:min(420px,calc(100vw - 24px))}
+.row{min-width:0}.row>*{min-width:0}
+.rin{flex:1}.rh .row{flex:none}
+table,pre,code{max-width:100%;overflow:auto}

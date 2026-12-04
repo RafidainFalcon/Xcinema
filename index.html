@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#7c3aed">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>XWatch — شاهد معاً</title>
@@ -146,9 +146,9 @@
  <div class="rr">
   <div class="tabs"><button id="t1" class="act">الدردشة</button><button id="t2">الطلبات <span id="rc"></span></button><button id="t3">الأعضاء</button></div>
   <div id="chatp" style="display:flex;flex-direction:column;flex:1;min-height:0"><div class="list" id="rchat"></div></div>
-  <div id="memp" style="flex:1;min-height:0;display:none;flex-direction:column"><div class="list" id="meml"></div></div>
+  <div id="memp" style="flex:1;min-height:0;display:none;flex-direction:column"><div class="mqs" id="mqs" hidden></div><div class="list" id="meml"></div></div>
   <div id="reqp" style="flex:1;min-height:0;display:none;flex-direction:column"><div class="list" id="reqs"></div><div style="display:grid;gap:6px;margin-top:8px"><input id="rtn" placeholder="اسم الفيديو"><input id="rtu" placeholder="رابط يوتيوب" dir="ltr"><button class="pri" id="rts">طلب فيديو</button></div></div>
-  <div class="rbar"><button class="ib" id="stk" data-i="smile" aria-label="ملصقات"></button><button id="seatbtn" class="pri"></button><input id="cm" placeholder="اكتب رسالة…"><button class="ib pri" id="cs" data-i="send" aria-label="إرسال"></button></div>
+  <div class="rbar"><button class="ib" id="stk" data-i="smile" aria-label="ملصقات"></button><input id="cm" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" inputmode="text" dir="auto"><button class="ib pri" id="cs" data-i="send" aria-label="إرسال"></button></div>
  </div>
 </div><input type="file" id="rimgf" accept="image/*" hidden>
 </section>
@@ -166,6 +166,11 @@
 
 <div id="fl" hidden><i class="wv"></i><i class="wv w2"></i><i class="wv w3"></i><div class="fli" id="fli"></div><button class="ib flx" id="flx" data-i="x" aria-label="مغادرة الغرفة"></button></div>
 <div id="fx"></div>
+<dialog id="rndlg"><div class="dg"><h3>تغيير اسم الغرفة</h3><input id="rnin" maxlength="40" placeholder="اسم الغرفة" autocomplete="off"><div class="err" id="rner"></div><div class="row"><button class="pri" id="rnok" style="flex:1">حفظ</button><button id="rnno">إلغاء</button></div></div></dialog>
+<dialog id="cusdlg"><div class="dg"><h3>غرفة مخصصة</h3><p class="mut">تظهر علامة قفل فوق صورة الغرفة في القائمة.</p>
+  <label class="srow2"><span>تحويل الغرفة إلى مخصصة</span><input type="checkbox" class="sw" id="cuson"></label>
+  <label class="srow2" id="cushw" hidden><span>إخفاء الغرفة عن المستخدمين<small class="mut">لا تظهر في القائمة، ويدخلها من يملك الـID فقط</small></span><input type="checkbox" class="sw" id="cushid"></label>
+  <div class="row"><button class="pri" id="cusok" style="flex:1">حفظ</button><button id="cusno">إلغاء</button></div></div></dialog>
 <dialog id="lvdlg" class="lv"><div class="dg"><div class="lvi" data-i="logout"></div><h3>مغادرة الغرفة؟</h3><p class="mut">سيتوقف الصوت والفيديو وستخرج من الغرفة نهائياً.</p><div class="row"><button class="danger" id="lvok" style="flex:1">تأكيد المغادرة</button><button id="lvno" style="flex:1">البقاء</button></div></div></dialog>
 <dialog id="iddlg"><div class="dg"><h3>تخصيص ID الغرفة</h3><p class="mut">من 4 إلى 6 أحرف أو أرقام إنجليزية. للإدارة فقط.</p><input id="idin" maxlength="6" dir="ltr" placeholder="مثال: XW77" autocomplete="off" autocapitalize="off"><div class="err" id="ider"></div><div class="row"><button class="pri" id="idok" style="flex:1">حفظ</button><button id="idno">إلغاء</button></div></div></dialog>
 <dialog id="rpdlg"><div class="dg"><h3>الإبلاغ عن الغرفة</h3><p class="mut" id="rpname"></p>
